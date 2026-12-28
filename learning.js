@@ -1,6 +1,6 @@
 'use strict';
 window.learningFeature = (() => {
-  const state = {job:'A', module:'dasar', track:'kenaikan', completed:[], answers:{}, quiz:{}};
+  const state = {job:'A', module:'dasar', track:'kenaikan', completedByJob:{}, answers:{}, quiz:{}};
   const modules = [
     {id:'dasar',title:'Mengenal jabatan dan ruang lingkup tugas',duration:'10 menit',level:'Dasar',summary:'Memahami fungsi jabatan, ruang lingkup pekerjaan, dan keluaran pekerjaan.',lessons:[['Tujuan pembelajaran','Mengenali tujuan jabatan, keluaran pekerjaan, dan pihak yang berkoordinasi.'],['Kenali tugas jabatan','Baca uraian tugas pada profil jabatan. Bedakan aktivitas rutin, analisis, rekomendasi, dan dokumentasi.'],['Hubungkan tugas dengan bukti kerja','Setiap contoh pekerjaan perlu memiliki konteks, proses, keluaran, dan bukti yang dapat ditelusuri.']],quiz:{q:'Informasi apa yang paling membantu memahami ruang lingkup sebuah jabatan?',options:['Hanya nama jabatan','Uraian tugas, keluaran, dan kompetensi','Jumlah pegawai dalam unit'],correct:1,why:'Uraian tugas, keluaran, dan kompetensi memberikan gambaran pekerjaan secara utuh.'}},
     {id:'kompetensi',title:'Kompetensi dan contoh pekerjaan',duration:'15 menit',level:'Menengah',summary:'Menghubungkan kompetensi dengan situasi pekerjaan dan hasil yang diharapkan.',lessons:[['Tujuan pembelajaran','Mengidentifikasi kompetensi teknis dan perilaku yang relevan dengan tugas.'],['Analisis contoh pekerjaan','Uraikan situasi, tindakan, alasan memilih tindakan, dan hasil pekerjaan.'],['Refleksi kompetensi','Tentukan kompetensi yang sudah dikuasai dan area yang perlu dikembangkan.']],quiz:{q:'Saat menjelaskan pengalaman kerja, susunan yang paling informatif adalah ...',options:['Nama kegiatan saja','Situasi, tindakan, alasan, dan hasil','Daftar nama rekan kerja'],correct:1,why:'Struktur situasi–tindakan–alasan–hasil membantu menunjukkan penerapan kompetensi.'}},
@@ -26,11 +26,12 @@ window.learningFeature = (() => {
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const btn = (label,action,cls) => '<button type="button" class="'+(cls||'')+'" data-do="'+action+'">'+label+'</button>';
   const job = () => jobs.find(j=>j.id===state.job);
+  const completed = () => state.completedByJob[state.job] || (state.completedByJob[state.job]=[]);
   const jobName = () => job()?.name || 'Jabatan belum dipilih';
   const shell = (title,desc,body) => '<div class="wrap page"><div class="lead"><h1>'+title+'</h1><p>'+desc+'</p></div><div class="stack">'+body+'</div></div>';
   function home(){
     return shell('Pusat Pembelajaran','Pilih jabatan dan pelajari materi secara bertahap.', 
-      '<div class="learn-toolbar"><label>Jabatan fungsional<select id="learnJob">'+jobs.map(j=>'<option value="'+esc(j.id)+'" '+(j.id===state.job?'selected':'')+'>'+esc(j.name)+'</option>').join('')+'</select></label><div class="learn-summary"><strong>'+esc(jobName())+'</strong><span>'+state.completed.length+' dari '+modules.length+' modul selesai</span></div></div>'+
+      '<div class="learn-toolbar"><label>Jabatan fungsional<select id="learnJob">'+jobs.map(j=>'<option value="'+esc(j.id)+'" '+(j.id===state.job?'selected':'')+'>'+esc(j.name)+'</option>').join('')+'</select></label><div class="learn-summary"><strong>'+esc(jobName())+'</strong><span>'+completed().length+' dari '+modules.length+' modul selesai</span></div></div>'+
       '<div class="learn-grid">'+modules.map(m=>'<article class="card learn-card"><div class="learn-meta"><span class="badge">'+m.level+'</span><span class="small">'+m.duration+'</span></div><h3>'+m.title+'</h3><p>'+m.summary+'</p>'+btn('Mulai modul →','learnModule:'+m.id,'primary')+'</article>').join('')+'</div>'+
       '<div class="panel rows"><h3>Bagaimana pembelajaran bekerja?</h3><p>Pilih modul, pelajari materi, jawab kuis, lalu lihat pembahasan. Materi contoh dapat disesuaikan dengan uraian jabatan dan regulasi yang telah diverifikasi.</p>'+btn('Lihat progres belajar','goProgress')+'</div>');
   }
@@ -40,7 +41,7 @@ window.learningFeature = (() => {
       '<a class="back" href="#pembelajaran">← Kembali ke pusat pembelajaran</a><span class="badge">Materi simulasi · '+m.level+'</span><h2>'+m.title+'</h2><p>'+m.summary+'</p><article class="card rows"><h3>Konteks jabatan yang dipilih</h3><p><strong>Bidang:</strong> '+esc(j?.field||'-')+'</p><p><strong>Contoh tugas:</strong> '+esc(j?.task||'-')+'</p><p><strong>Kompetensi:</strong> '+esc(j?.skill||'-')+'</p><p><strong>Contoh kegiatan:</strong> '+esc(j?.example||'-')+'</p></article>'+
       m.lessons.map((l,i)=>'<article class="card rows"><span class="small">MATERI 0'+(i+1)+'</span><h3>'+l[0]+'</h3><p>'+l[1]+'</p></article>').join('')+
       '<section class="card rows"><h3>Uji pemahaman</h3><p>'+m.quiz.q+'</p><div class="rows">'+m.quiz.options.map((o,i)=>'<label class="quiz-option"><input type="radio" name="learnQuiz" value="'+i+'"><span>'+esc(o)+'</span></label>').join('')+'</div>'+
-      btn('Periksa jawaban','checkQuiz','primary')+'<div id="learnFeedback" aria-live="polite"></div>'+(state.completed.includes(m.id)?'<span class="badge">Modul telah diselesaikan</span>':'')+'</section>');
+      btn('Periksa jawaban','checkQuiz','primary')+'<div id="learnFeedback" aria-live="polite"></div>'+(completed().includes(m.id)?'<span class="badge">Modul telah diselesaikan</span>':'')+'</section>');
   }
   function simulationPage(){
     const t=tracks[state.track],answers=state.answers[state.track]||{},idx=Object.keys(answers).length,done=idx>=t.steps.length;
@@ -55,8 +56,8 @@ window.learningFeature = (() => {
   }
   function progressPage(){
     return shell('Progres Belajar','Ringkasan aktivitas pembelajaran pada sesi ini.',
-      '<div class="panel rows"><h2>'+state.completed.length+'/'+modules.length+' modul selesai</h2><div class="progress-line"><span style="width:'+(state.completed.length/modules.length*100)+'%"></span></div><p>Jabatan yang dipelajari: <strong>'+esc(jobName())+'</strong></p></div>'+
-      modules.map(m=>'<div class="row"><div><strong>'+m.title+'</strong><p class="small">'+(state.completed.includes(m.id)?'Selesai':'Belum selesai')+'</p></div><span class="badge">'+(state.completed.includes(m.id)?'Selesai':'Dalam proses')+'</span></div>').join('')+
+      '<div class="panel rows"><h2>'+completed().length+'/'+modules.length+' modul selesai</h2><div class="progress-line"><span style="width:'+(completed().length/modules.length*100)+'%"></span></div><p>Jabatan yang dipelajari: <strong>'+esc(jobName())+'</strong></p></div>'+
+      modules.map(m=>'<div class="row"><div><strong>'+m.title+'</strong><p class="small">'+(completed().includes(m.id)?'Selesai':'Belum selesai')+'</p></div><span class="badge">'+(completed().includes(m.id)?'Selesai':'Dalam proses')+'</span></div>').join('')+
       '<div class="actions">'+btn('Lanjutkan belajar','goLearning','primary')+btn('Mulai simulasi pengajuan','goSimulation')+'</div><p class="small">Progres belum disimpan ke akun atau database. Memuat ulang halaman akan menghapus progres sesi.</p>');
   }
   function action(cmd,param){
@@ -65,7 +66,7 @@ window.learningFeature = (() => {
       const selected=document.querySelector('input[name="learnQuiz"]:checked'),m=modules.find(x=>x.id===state.module)||modules[0],feedback=document.querySelector('#learnFeedback');
       if(!selected){feedback.innerHTML='<p class="err">Pilih jawaban terlebih dahulu.</p>';return true;}
       const ok=Number(selected.value)===m.quiz.correct;
-      if(ok&&!state.completed.includes(m.id))state.completed.push(m.id);
+      if(ok&&!completed().includes(m.id))completed().push(m.id);
       feedback.innerHTML='<div class="panel rows"><span class="badge">'+(ok?'Jawaban benar':'Belum tepat')+'</span><p>'+esc(m.quiz.why)+'</p>'+(ok?'<p>Modul ditandai selesai.</p>':'<p>Pelajari kembali materi sebelum mengulang kuis.</p>')+'</div>';return true;
     }
     if(cmd==='submitSimulation'){
@@ -82,8 +83,8 @@ window.learningFeature = (() => {
     return false;
   }
   function change(el){
-    if(el.id==='learnJob'){state.job=el.value;state.completed=[];if(location.hash==='#pembelajaran')window.draw();else location.hash='pembelajaran';return true;}
-    if(el.id==='simJob'){state.job=el.value;state.completed=[];window.draw();return true;}
+    if(el.id==='learnJob'){state.job=el.value;if(location.hash==='#pembelajaran')window.draw();else location.hash='pembelajaran';return true;}
+    if(el.id==='simJob'){state.job=el.value;window.draw();return true;}
     if(el.id==='simTrack'){state.track=el.value;if(location.hash==='#simulasi-pengajuan')window.draw();else location.hash='simulasi-pengajuan';return true;}
     return false;
   }
