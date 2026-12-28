@@ -4,6 +4,9 @@ const jobs = [
  {id:'B',name:'Contoh Jabatan B',field:'BMN',category:'Simulasi',task:'Menata catatan barang.',example:'Mencocokkan contoh daftar inventaris.',skill:'Mencatat dan memeriksa data barang.',levels:{B1:'Menata catatan barang.',B2:'Menata catatan barang.'},prep:'Pelajari alur pencatatan dan konfirmasi rujukan.'}
 ];
 const topics = [
+ ['pembelajaran','Pusat Pembelajaran','Pelajari materi dan kuis berdasarkan jabatan.','book'],
+ ['simulasi-pengajuan','Simulasi Proses Pengajuan','Latihan tahapan pengangkatan, kenaikan, dan uji kompetensi.','stairs'],
+ ['progres','Progres Belajar','Pantau modul yang telah diselesaikan.','calc'],
  ['pengangkatan','Pengangkatan','Pelajari jalur masuk ke jabatan fungsional.','upload'],
  ['kenaikan','Kenaikan Jenjang','Periksa persiapan menuju jenjang berikutnya.','stairs'],
  ['ukom','Uji Kompetensi','Kenali tahapan dan bahan persiapan ujian.','clip']
