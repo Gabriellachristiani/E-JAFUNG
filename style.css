@@ -167,3 +167,20 @@ dialog.chat{margin:auto 20px 20px auto}
 }
 #answer,.facts,.row,.paper,.card,.panel{overflow-wrap:anywhere}
 @media print{body:has(.paper) #chat{display:none!important}}
+
+
+/* E-learning dan simulasi proses pengajuan */
+.learn-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 1fr;gap:18px;align-items:end}
+.learn-summary{display:grid;gap:4px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.learn-summary span,.learn-meta,.simulation-review .small{color:var(--text);font-size:14px}
+.learn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.learn-card{display:grid;gap:12px;align-content:start}
+.learn-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.quiz-option{display:flex;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:500;cursor:pointer}
+.quiz-option input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--green)}
+.progress-line{height:10px;border-radius:20px;background:var(--line);overflow:hidden}
+.progress-line span{display:block;height:100%;background:var(--green);border-radius:20px;transition:width .2s}
+.simulation-review{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:7px}
+#learnFeedback,#simFeedback{display:grid;gap:10px}
+@media(max-width:800px){.learn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learn-toolbar{grid-template-columns:1fr}}
+@media(max-width:640px){.learn-grid{grid-template-columns:1fr}.learn-meta{flex-wrap:wrap}}

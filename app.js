@@ -34,7 +34,7 @@ const levels=()=>Object.keys(job()?.levels||{});
 const ready=()=>state.now&&state.goal&&levels().indexOf(state.goal)>levels().indexOf(state.now);
 const jobField=()=>field('Jabatan','jabatan',jobs.map(j=>[j.id,j.name]),state.job,'Pilih jabatan');
 const note='Centang hanya membantu Anda menyiapkan dokumen. Kelengkapan resmi diperiksa oleh pihak berwenang.';
-const links=[['beranda','Beranda'],['kenaikan','Panduan'],['regulasi','Regulasi'],['formulir','Formulir'],['pengangkatan','Pengangkatan'],['ukom','Uji Kompetensi'],['direktori','Direktori jabatan'],['simulasi','Simulasi angka kredit'],['belajar','Ruang Belajar']];
+const links=[['beranda','Beranda'],['direktori','Direktori Jabatan'],['pembelajaran','Pusat Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['regulasi','Regulasi'],['simulasi','Simulasi Angka Kredit'],['belajar','Ruang Belajar']];
 $('#logo').innerHTML=icon('book');
 $('#chat').innerHTML=icon('chat')+'Tanya AI';
 $('#hamburger').innerHTML=icon('menu')+'Menu';
@@ -44,7 +44,7 @@ function menu(open){
 }
 function navigation(){
  const active=['pengangkatan','ukom','materi','cetak'].includes(route)?'kenaikan':route;
- $('#menu').innerHTML=links.map(([id,title],i)=>`<a href="#${id}" class="${i>3?'extra':''}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('');
+ $('#menu').innerHTML=links.map(([id,title],i)=>`<a href="#${id}" class="${i>5?'extra':''}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('');
  menu(false);
 }
 function searchBar(value=''){
@@ -128,18 +128,18 @@ function article(){return page(lead('Materi persiapan uji kompetensi','Bahan bel
  ${[['Kenali ruang lingkup tugas','Pelajari gambaran tugas dan istilah jabatan yang ingin didalami.'],['Latih penjelasan contoh pekerjaan','Rangkum tujuan, langkah, dan hasil dari satu contoh kegiatan. Hindari mencantumkan data pribadi.'],['Konfirmasi rujukan','Tanyakan materi, format, dan jadwal ujian kepada pengelola. Rujukan resmi belum tersedia.']].map(([a,b],i)=>`<div class="card rows"><h3>0${i+1} · ${a}</h3><p>${b}</p></div>`).join('')}
  <div>${link('Buka glosarium','belajar')}</div></div>`)}
 function documents(isReg){
- const source=isReg?regulations:forms;
- return page(lead(isReg?'Regulasi':'Formulir',isReg?'Temukan ketentuan dari sumber resmi yang sudah diperiksa.':'Temukan pratinjau formulir kosong yang bersumber resmi.')+`<div class="stack">
- ${isReg||source.length?`<form id="docs" class="searchbar">${icon('search')}<input id="docQuery" type="search" aria-label="Cari dokumen" placeholder="${isReg?'Cari judul atau nomor peraturan':'Cari formulir'}"><button class="primary">Cari</button></form>`:''}
+ const source=regulations;
+ return page(lead('Regulasi','Temukan ketentuan dari sumber resmi yang sudah diperiksa.')+`<div class="stack">
+ ${source.length?`<form id="docs" class="searchbar">${icon('search')}<input id="docQuery" type="search" aria-label="Cari dokumen" placeholder="Cari judul atau nomor peraturan"><button class="primary">Cari</button></form>`:''}
  ${isReg?`<div class="actions">${['Topik','Tahun','Penerbit','Jabatan'].map((n,i)=>field(n,'doc'+i,unique(source.map(r=>String(r[['topic','year','publisher','job'][i]]))),'','Semua',!source.length)).join('')}</div>`:''}
  <div id="docList" class="rows" aria-live="polite">${docRows(source,isReg)}</div><div>${link('Kembali ke panduan','kenaikan')}</div></div>`)
 }
 function docRows(rows,reg){
- if(!rows.length)return `<div class="empty rows"><h3>${reg?'Belum ada regulasi terverifikasi':'Belum ada formulir yang dapat diunduh'}</h3><p>${reg?'Dokumen dan tautan resmi akan ditampilkan setelah sumber diperiksa.':'Berkas kosong akan ditampilkan setelah sumber dan versinya diperiksa.'}</p></div>`;
- return rows.map(r=>`<article class="card rows"><h3>${esc(r.title)}</h3><p>${esc(reg?[r.number,r.year,r.publisher,r.topic,r.job].join(' · '):[r.format,r.version,r.publisher].join(' · '))}</p><p>${esc(r.description)}</p><small>Sumber diperiksa pada ${esc(r.checked)}</small>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${reg?'Buka peraturan resmi':'Buka formulir kosong'} ↗</a>`:''}</article>`).join('')
+ if(!rows.length)return `<div class="empty rows"><h3>Belum ada regulasi terverifikasi</h3><p>Dokumen dan tautan resmi akan ditampilkan setelah sumber diperiksa.</p></div>`;
+ return rows.map(r=>`<article class="card rows"><h3>${esc(r.title)}</h3><p>${esc([r.number,r.year,r.publisher,r.topic,r.job].join(' · '))}</p><p>${esc(r.description)}</p><small>Sumber diperiksa pada ${esc(r.checked)}</small>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Buka peraturan resmi ↗</a>`:''}</article>`).join('')
 }
 function findDocs(){
- const reg=route==='regulasi',source=reg?regulations:forms;
+ const reg=true,source=regulations;
  const rows=source.filter(r=>matches([r.title,r.number,r.description].join(' '),$('#docQuery').value)&&(!reg||['topic','year','publisher','job'].every((k,i)=>!$('#doc'+i).value||$('#doc'+i).value===String(r[k]))));
  $('#docList').innerHTML=source.length&&!rows.length?'<p>Dokumen tidak ditemukan.</p>'+btn('Hapus filter','clearDocs'):docRows(rows,reg);
 }
@@ -153,9 +153,11 @@ const searchItems=[
  ['Materi belajar','Ruang Belajar','belajar','Glosarium dan pertanyaan umum.'],
  ...faq.map(([a,b])=>['FAQ',a,'belajar',b]),
  ['Regulasi','Regulasi','regulasi','Daftar peraturan dan rujukan.'],
- ['Formulir','Formulir','formulir','Formulir kosong.'],
+ ['Pembelajaran','Pusat Pembelajaran','pembelajaran','Materi dan kuis setiap jabatan.'],
+ ['Simulasi','Simulasi Proses Pengajuan','simulasi-pengajuan','Latihan pengangkatan, kenaikan jenjang, dan uji kompetensi.'],
+ ['Progres','Progres Belajar','progres','Pantau modul pembelajaran yang diselesaikan.'],
  ...regulations.map(r=>['Regulasi',r.title,'regulasi',r.number+' '+r.description]),
- ...forms.map(r=>['Formulir',r.title,'formulir',r.description])
+
 ];
 function normal(s){return s.toLowerCase().trim().replace(/\b(jafung|jf)\b/g,'jabatan fungsional').replace(/\bukom\b/g,'uji kompetensi').replace(/\bak\b/g,'angka kredit')}
 function matches(text,q){const t=normal(text);return normal(q).split(/\s+/).every(w=>t.includes(w))}
@@ -215,7 +217,7 @@ function draw(top=false){
  route=key;
  if(modal.open)modal.close();
  navigation();
- const screens={beranda:home,direktori:directoryPage,bandingkan:compare,belajar:library,materi:article,simulasi:calculator,cari:searchPage,regulasi:()=>documents(true),formulir:()=>documents(false)};
+ const screens={beranda:home,direktori:directoryPage,bandingkan:compare,belajar:library,materi:article,simulasi:calculator,cari:searchPage,regulasi:()=>documents(true),pembelajaran:()=>learningFeature.home(),modul:()=>learningFeature.modulePage(),'simulasi-pengajuan':()=>learningFeature.simulationPage(),progres:()=>learningFeature.progressPage()};
  let html;
  if(Object.hasOwn(screens,key))html=screens[key]();
  else if(topics.some(t=>t[0]===key))html=guide(key);
@@ -275,7 +277,8 @@ function action(cmd,param){
  case 'clearDocs':draw();break;
  case 'resetCalc':draw();$('#val0').focus();break;
  case 'examples':pop('Pilih skenario simulasi',badge+['75,5 dari 100','110 dari 100','Contoh angka tidak valid'].map((l,i)=>btn(l,'example:'+i)).join(''));break;
- case 'example':modal.close();$('#val0').value=['75,5','110','-5'][param];$('#val1').value=param==='2'?'0':'100';calculate();break
+ case 'example':modal.close();$('#val0').value=['75,5','110','-5'][param];$('#val1').value=param==='2'?'0':'100';calculate();break;
+ default: if(window.learningFeature&&window.learningFeature.action(cmd,param))break;
  }
 }
 document.addEventListener('click',e=>{
@@ -298,6 +301,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target,{id,value}=el;
+ if(window.learningFeature&&window.learningFeature.change(el))return;
  if(id==='topic'){if(value)go(value);else el.value=route}
  if(id==='jabatan'){el.value=state.job;setPath({job:value,now:'',goal:''})}
  if(id==='now'){el.value=state.now;setPath({now:value,goal:''})}
