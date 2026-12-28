@@ -1,0 +1,118 @@
+"""Run from the repository root with Python Playwright and Chromium installed."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+def smoke(browser, mobile, base):
+    page = browser.new_page(viewport=dict(width=375 if mobile else 1400, height=812))
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    saved = []
+    def supabase(route):
+        request = route.request
+        path = request.url.split(".co/")[1].split("?")[0]
+        headers = {"Access-Control-Allow-Origin":base,
+                   "Access-Control-Allow-Headers":"apikey,authorization,content-type",
+                   "Access-Control-Allow-Methods":"POST,GET,DELETE,OPTIONS"}
+        def respond(body, status=200):
+            route.fulfill(status=status, headers=headers, json=body)
+        if request.method=="OPTIONS":
+            return respond({})
+        if path=="auth/v1/token":
+            return respond({"access_token":"test-user"})
+        assert request.headers["authorization"] == "Bearer test-user"
+        if path=="rest/v1/rpc/ai_history":
+            return respond([{"thread_id":saved[0]["thread"],"title":"Uji"}] if saved else [])
+        if path=="functions/v1/ai-chat":
+            payload=request.post_data_json
+            assert payload["position"] == len(saved)+1
+            if not saved:
+                assert payload["file"]["data"]=="nilai\n100"
+            else:
+                assert payload["thread"]==saved[0]["thread"] and not payload["file"]
+            if payload["question"]=="batas":
+                return respond({}, 429)
+            answer="<img src=x onerror=alert(1)> contoh"
+            saved.append(dict(**payload,answer=answer,attachment=(payload["file"] or {}).get("type")))
+            return respond({"answer":answer})
+        if path=="rest/v1/ai_turns":
+            if request.method=="DELETE":
+                saved.clear()
+                return route.fulfill(status=204,headers=headers)
+            return respond(saved)
+        assert path=="auth/v1/logout"
+        route.fulfill(status=204,headers=headers)
+    def history():
+        if mobile:
+            page.click("#menu")
+    page.goto(base+"/index.html#pembelajaran")
+    page.wait_for_selector("#learnJob")
+    page.select_option("#learnJob","B")
+    page.context.route("**/ai/config.js",lambda route:route.fulfill(
+        content_type="application/javascript",
+        body='window.chatConfig={url:"",publishableKey:""}'))
+    with page.expect_popup() as popup:
+        page.click("#chat")
+    chat=popup.value
+    chat.wait_for_selector("#ideas")
+    assert chat.is_disabled("#send")
+    assert "belum terhubung" in chat.inner_text("#status")
+    assert page.input_value("#learnJob")=="B"
+    chat.close()
+    page.context.unroute("**/ai/config.js")
+    page.goto(base+"/index.html#simulasi-pengajuan")
+    page.wait_for_selector("#simJob")
+    page.route("**/ai/config.js",lambda route:route.fulfill(
+        content_type="application/javascript",
+        body='window.chatConfig={url:"https://test.supabase.co",publishableKey:"sb_publishable_dummy"}'))
+    page.route("https://test.supabase.co/**",supabase)
+    page.goto(base+"/ai.html")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click("#ideas button:nth-child(2)")
+    page.set_input_files("#file",dict(name="large.txt",mimeType="text/plain",buffer=b"x"*48001))
+    assert "maksimal" in page.inner_text("#status")
+    page.set_input_files("#file",dict(name="example.csv",mimeType="text/csv",buffer=b"nilai\n100"))
+    page.click("#send")
+    page.fill("#email","test@example.org")
+    page.fill("#password","test")
+    page.click("#submitLogin")
+    page.wait_for_selector("#send:enabled")
+    assert not saved
+    page.click("#send")
+    page.wait_for_selector("article:nth-child(2)")
+    assert not page.locator("article img").count()
+    page.fill("#question","batas")
+    page.press("#question","Enter")
+    page.wait_for_selector("#status.error")
+    assert page.input_value("#question")=="batas"
+    page.fill("#question","lanjut")
+    page.press("#question","Enter")
+    page.wait_for_selector("article:nth-child(4)")
+    history()
+    page.click("#fresh")
+    assert not page.locator("article").count()
+    history()
+    page.click("#threads button")
+    page.wait_for_selector("article:nth-child(4)")
+    page.on("dialog",lambda d:d.accept())
+    page.click("#remove")
+    page.wait_for_selector("#welcome")
+    assert not saved
+    history()
+    page.click("#logout")
+    page.wait_for_selector("#login")
+    assert not errors,errors
+    page.close()
+
+if __name__=="__main__":
+    server = ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory="."))
+    Thread(target=server.serve_forever,daemon=True).start()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for mobile in (False,True):
+            smoke(browser,mobile,"http://127.0.0.1:"+str(server.server_port))
+            print("OK", "mobile" if mobile else "desktop")
+        browser.close()
+    server.shutdown()

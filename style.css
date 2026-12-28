@@ -112,12 +112,9 @@ footer strong{color:var(--ink);font-size:16px}
 #chat{position:fixed;bottom:24px;right:24px;width:160px;min-height:56px;box-shadow:0 4px 12px #09295716;z-index:7}
 dialog{border:1px solid var(--line);width:min(450px,94%);border-radius:18px;padding:24px;max-height:90dvh;color:var(--ink);box-shadow:0 20px 70px #09295730}
 dialog::backdrop{background:#09295755}
-dialog.chat{margin:auto 20px 20px auto}
 .chatHead{margin-bottom:16px}
 .chatHead h2{font-size:23px}
 .close{min-height:40px;width:40px;padding:6px}
-.bubble{padding:15px;border-radius:12px;background:var(--bg)}
-.bubble.me{background:var(--mint);margin-left:24px}
 @media(max-width:1000px){
  .hero .wrap{grid-template-columns:60% 40%}.topics{gap:12px}.topic{align-items:flex-start;padding:14px;flex-wrap:wrap}.topic .copy{order:3;flex-basis:100%}.topic>svg{align-self:center}
  .guide{grid-template-columns:210px minmax(0,1fr);gap:18px}.grid{grid-template-columns:1fr}.route i{width:14px}.route button{min-width:92px}
@@ -140,7 +137,7 @@ dialog.chat{margin:auto 20px 20px auto}
  .row,.card,.panel,.step,.paper,.empty{padding:15px}.row .btn,.row button{font-size:14px;padding:9px}
  .route{flex-direction:column;align-items:stretch}.route i{height:18px;width:2px;margin:0 20px}.route button{min-height:56px}
  #chat{width:auto;min-height:46px;bottom:14px;right:14px;font-size:14px}
- dialog.chat{margin:auto auto 16px}dialog{padding:18px}
+ dialog{padding:18px}
  .facts{grid-template-columns:1fr;gap:8px}.facts b.mobile{display:inline}.facts.headings{display:none}
  .lead{margin:16px 0 20px}.crumbs{font-size:12px;gap:5px}
  .actions{gap:8px}.step .btn,.stepBody button{font-size:15px}

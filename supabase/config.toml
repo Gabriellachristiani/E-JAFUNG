@@ -1,0 +1,4 @@
+project_id = "e-jafung"
+
+[functions.ai-chat]
+verify_jwt = true

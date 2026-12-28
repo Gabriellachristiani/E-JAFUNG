@@ -195,16 +195,10 @@ function calculate(){
  const fmt=n=>n.toLocaleString('id-ID',{maximumFractionDigits:8}),pct=a/b*100;
  answer.innerHTML=`<div class="panel rows"><h2>${fmt(a)} dari ${fmt(b)}</h2><progress max="100" value="${Math.min(pct,100)}" aria-label="Capaian"></progress><strong>Sisa ${fmt(Math.max(0,b-a))} · Capaian ${fmt(pct)}%</strong>${a>=b?'<p>Target angka yang Anda masukkan sudah tercapai.</p>':''}</div>`
 }
-function pop(title,content,chat=false){
- modal.className=chat?'chat':'';
+function pop(title,content){
  modal.innerHTML=`<div class="chatHead"><h2 id="modalTitle">${title}</h2>${btn(icon('close'),'close','close','aria-label="Tutup"')}</div><div class="stack">${content}</div>`;
  if(!modal.open)modal.showModal();
  modal.querySelector('.close').focus()
-}
-function chat(i){
- const a=assistant[i];
- const msg=a?`<div class="bubble me"><strong>Anda</strong><p>${a[0]}</p></div><div class="bubble"><strong>Asisten AI Jafung</strong><p>${a[1]}</p></div>${link(a[2],a[3],'btn primary')}${btn('Lihat pertanyaan lain','ask')}`:`<div class="bubble"><strong>Halo! Ada yang bisa dibantu?</strong><p>Pilih pertanyaan untuk mencoba percakapan.</p></div>${assistant.map(([q],n)=>btn(q,'ask:'+n)).join('')}`;
- pop('Asisten AI Jafung','<span class="badge">Simulasi percakapan</span>'+msg+'<p class="small">Jangan kirim NIP atau data pribadi. Jawaban bukan ketentuan resmi.</p>',true)
 }
 function showLevel(l){
  pop('Rincian jenjang '+l,`${badge}<p><strong>Contoh tugas</strong><br>${job().levels[l]}</p><p><strong>Persiapan</strong><br>${job().prep}</p>${btn('Tutup rincian','close','primary')}`)
@@ -261,7 +255,6 @@ function action(cmd,param){
  case 'close':modal.close();break;
  case 'confirm':{const run=pending;pending=null;modal.close();run?.();break}
  case 'print':window.print();break;
- case 'ask':chat(param);break;
  case 'level':showLevel(param);break;
  case 'map':pop('Peta karier',badge+roadmap());break;
  case 'pick':selected=selected.includes(param)?selected.filter(id=>id!==param):[...selected,param].slice(0,2);refreshRows('pick:'+param);break;
@@ -290,7 +283,6 @@ document.addEventListener('click',e=>{
  }
  if(!el)return;
  if(el.id==='hamburger')return menu(!$('#menu').classList.contains('open'));
- if(el.id==='chat')return chat();
  if(el.matches('.skip')){e.preventDefault();main.focus();return}
  if(el.matches('a[href^="#"]')){
  menu(false);modal.close();
