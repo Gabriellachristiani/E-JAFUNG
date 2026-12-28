@@ -43,7 +43,7 @@ Edit versi ZIP agar konten dan tampilan mudah dipisah. Semua perubahan pada GitH
 | hero.svg | Ilustrasi vektor dari halaman 7 desain Jafung yang diberikan |
 | Manrope_*.ttf dan OFL.txt | Font cadangan Manrope beserta lisensi. Situs mendahulukan Plus Jakarta Sans jika tersedia di perangkat. |
 
-Untuk menambah materi pembelajaran, kembangkan koleksi `modules` pada `learning.js` dengan tujuan belajar, materi, dan kuis. Skenario simulasi dikelola pada objek `tracks` di berkas yang sama. Gunakan regulasi yang telah diperiksa dan cantumkan sumber serta status keberlakuannya sebelum menjadikannya materi rujukan.
+Untuk menambah materi pembelajaran, kembangkan koleksi `modules` pada `learning.js` dengan tujuan belajar, materi, dan kuis. Skenario simulasi dikelola pada objek `tracks` di berkas yang sama. Setiap objek jabatan pada `data.js` dapat memiliki `learningPractice` berisi `caseTitle`, `caseContext`, `challenge`, `evidence`, dan `reflection`; bagian ini ditampilkan sebagai studi kasus kontekstual pada modul. Tambahkan satu konfigurasi untuk setiap jabatan resmi yang sudah diverifikasi. Progres penyelesaian modul dipisahkan per jabatan selama sesi browser. Gunakan regulasi yang telah diperiksa dan cantumkan sumber serta status keberlakuannya sebelum menjadikannya materi rujukan.
 
 - Setiap entri `regulations` memuat `title`, `number`, `year`, `publisher`, `topic`, `job`, `description`, `checked` (tanggal pengecekan), dan `url`.
 
