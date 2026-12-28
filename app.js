@@ -34,7 +34,7 @@ const levels=()=>Object.keys(job()?.levels||{});
 const ready=()=>state.now&&state.goal&&levels().indexOf(state.goal)>levels().indexOf(state.now);
 const jobField=()=>field('Jabatan','jabatan',jobs.map(j=>[j.id,j.name]),state.job,'Pilih jabatan');
 const note='Centang hanya membantu Anda menyiapkan dokumen. Kelengkapan resmi diperiksa oleh pihak berwenang.';
-const links=[['beranda','Beranda'],['kenaikan','Panduan'],['regulasi','Regulasi'],['formulir','Formulir'],['pengangkatan','Pengangkatan'],['ukom','Uji Kompetensi'],['direktori','Direktori jabatan'],['simulasi','Simulasi angka kredit'],['belajar','Ruang Belajar']];
+const links=[['beranda','Beranda'],['kenaikan','Panduan'],['regulasi','Regulasi'],['pembelajaran','Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['pengangkatan','Pengangkatan'],['ukom','Uji Kompetensi'],['direktori','Direktori jabatan'],['simulasi','Simulasi angka kredit'],['belajar','Ruang Belajar']];
 $('#logo').innerHTML=icon('book');
 $('#chat').innerHTML=icon('chat')+'Tanya AI';
 $('#hamburger').innerHTML=icon('menu')+'Menu';
@@ -153,9 +153,11 @@ const searchItems=[
  ['Materi belajar','Ruang Belajar','belajar','Glosarium dan pertanyaan umum.'],
  ...faq.map(([a,b])=>['FAQ',a,'belajar',b]),
  ['Regulasi','Regulasi','regulasi','Daftar peraturan dan rujukan.'],
- ['Formulir','Formulir','formulir','Formulir kosong.'],
+ ['Pembelajaran','Pusat Pembelajaran','pembelajaran','Materi dan kuis setiap jabatan.'],
+ ['Simulasi','Simulasi Proses Pengajuan','simulasi-pengajuan','Latihan pengangkatan, kenaikan jenjang, dan uji kompetensi.'],
+ ['Progres','Progres Belajar','progres','Pantau modul pembelajaran yang diselesaikan.'],
  ...regulations.map(r=>['Regulasi',r.title,'regulasi',r.number+' '+r.description]),
- ...forms.map(r=>['Formulir',r.title,'formulir',r.description])
+
 ];
 function normal(s){return s.toLowerCase().trim().replace(/\b(jafung|jf)\b/g,'jabatan fungsional').replace(/\bukom\b/g,'uji kompetensi').replace(/\bak\b/g,'angka kredit')}
 function matches(text,q){const t=normal(text);return normal(q).split(/\s+/).every(w=>t.includes(w))}
@@ -215,7 +217,7 @@ function draw(top=false){
  route=key;
  if(modal.open)modal.close();
  navigation();
- const screens={beranda:home,direktori:directoryPage,bandingkan:compare,belajar:library,materi:article,simulasi:calculator,cari:searchPage,regulasi:()=>documents(true),formulir:()=>documents(false)};
+ const screens={beranda:home,direktori:directoryPage,bandingkan:compare,belajar:library,materi:article,simulasi:calculator,cari:searchPage,regulasi:()=>documents(true),pembelajaran:()=>learningFeature.home(),modul:()=>learningFeature.modulePage(),'simulasi-pengajuan':()=>learningFeature.simulationPage(),progres:()=>learningFeature.progressPage()};
  let html;
  if(Object.hasOwn(screens,key))html=screens[key]();
  else if(topics.some(t=>t[0]===key))html=guide(key);
@@ -275,7 +277,8 @@ function action(cmd,param){
  case 'clearDocs':draw();break;
  case 'resetCalc':draw();$('#val0').focus();break;
  case 'examples':pop('Pilih skenario simulasi',badge+['75,5 dari 100','110 dari 100','Contoh angka tidak valid'].map((l,i)=>btn(l,'example:'+i)).join(''));break;
- case 'example':modal.close();$('#val0').value=['75,5','110','-5'][param];$('#val1').value=param==='2'?'0':'100';calculate();break
+ case 'example':modal.close();$('#val0').value=['75,5','110','-5'][param];$('#val1').value=param==='2'?'0':'100';calculate();break;
+ default: if(window.learningFeature&&window.learningFeature.action(cmd,param))break;
  }
 }
 document.addEventListener('click',e=>{
@@ -298,6 +301,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target,{id,value}=el;
+ if(window.learningFeature&&window.learningFeature.change(el))return;
  if(id==='topic'){if(value)go(value);else el.value=route}
  if(id==='jabatan'){el.value=state.job;setPath({job:value,now:'',goal:''})}
  if(id==='now'){el.value=state.now;setPath({now:value,goal:''})}
