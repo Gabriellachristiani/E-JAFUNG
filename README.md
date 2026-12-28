@@ -33,10 +33,16 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 
 `ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Tombol **Tanya AI** membuka tab terpisah agar progres di tab semula tetap tersedia.
 
+### Status proyek uji E-JAFUNG
+
+Migrasi chat telah diterapkan ke proyek uji dan fungsi `ai-chat` telah dipasang dengan verifikasi JWT. Konfigurasi web memakai URL dan publishable key proyek ini. Untuk proyek yang sama, lewati penerapan ulang migrasi dan deployment jika tidak ada perubahan kode. Uji SQL memakai dua identitas sementara dalam satu transaksi yang dibatalkan.
+
+Sebelum mengaktifkan Gemini, batasi pendaftaran ke akun undangan, buat akun uji, periksa origin dan atur ketiga secret di langkah 3. Akses operator ke dashboard Supabase terpisah dari login pengguna portal. Jangan mengirim dokumen internal ke layanan uji.
+
 ### Mengaktifkan lingkungan uji
 
 1. Gunakan proyek Supabase khusus uji. Matikan pendaftaran publik dan akun anonim. Sediakan dua akun uji dengan email terkonfirmasi dan kata sandi. Akun yang sudah terdaftar dan terkonfirmasi di proyek ini dapat mengakses AI.
-2. Tinjau dan terapkan `supabase/migrations/20261228000100_ai_chat.sql` satu kali melalui SQL Editor. Aktifkan akses Data API untuk skema public. Jalankan `tests/permissions.sql` di proyek uji melalui SQL Editor untuk memeriksa pemisahan akun. Skrip diakhiri rollback.
+2. Tinjau dan terapkan `supabase/migrations/20261228073200_ai_chat.sql` satu kali melalui SQL Editor. Aktifkan akses Data API untuk skema public. Jalankan `tests/permissions.sql` di proyek uji melalui SQL Editor untuk memeriksa pemisahan akun. Skrip diakhiri rollback.
 3. Di **Edge Functions → Secrets**, atur `CHAT_ORIGIN` sesuai asal halaman tanpa path atau garis miring akhir (misalnya `https://gabriellachristiani.github.io`), `GEMINI_MODEL` sesuai ID model yang mendukung generateContent dan PDF (tanpa awalan models/), serta `GEMINI_API_KEY`. Kunci Gemini dan kunci rahasia Supabase harus tetap di server. Jangan menuliskannya ke berkas aplikasi atau log.
 4. Dari root repo, jalankan `supabase login`, lalu `supabase functions deploy ai-chat --project-ref PROJECT_REF` menggunakan Supabase CLI. Ganti PROJECT_REF dengan ID proyek uji. Biarkan verifikasi JWT aktif. Fungsi juga memeriksa pengguna melalui Auth sebelum mengakses riwayat.
 5. Isi hanya `url` (https://PROJECT_REF.supabase.co) dan `publishableKey` (awalan sb_publishable_) di `ai/config.js`. Biarkan nilai kosong jika layanan belum siap. Untuk uji lokal gunakan `python -m http.server 8000 --bind 127.0.0.1` dan set CHAT_ORIGIN ke `http://127.0.0.1:8000`. Hentikan server setelah uji. Untuk penggunaan daring pilih origin HTTPS khusus yang dikelola dan dipercaya.
@@ -53,7 +59,7 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 ### Pengujian
 
 - `node --test tests/chat.test.mjs` menggunakan Node 22+ dengan layanan tiruan.
-- `python -m pip install playwright`, `python -m playwright install chromium`, lalu `python tests/chat-browser.py` untuk uji desktop dan ponsel dengan respons jaringan tiruan. Jalankan dari root repo dengan konfigurasi publik kosong.
+- `python -m pip install playwright`, `python -m playwright install chromium`, lalu `python tests/chat-browser.py` untuk uji desktop dan ponsel dengan respons jaringan tiruan. Jalankan dari root repo. Pengujian memakai konfigurasi tiruan untuk kedua kondisi koneksi.
 - Uji integrasi proyek nyata perlu dilakukan terpisah menggunakan data rekaan.
 
 Rujukan pengelola meliputi [Supabase Auth untuk Edge Functions](https://supabase.com/docs/guides/functions/auth), [server secrets](https://supabase.com/docs/guides/functions/secrets), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) dan [Gemini generateContent](https://ai.google.dev/api/generate-content).

@@ -50,6 +50,9 @@ def smoke(browser, mobile, base):
     page.goto(base+"/index.html#pembelajaran")
     page.wait_for_selector("#learnJob")
     page.select_option("#learnJob","B")
+    page.context.route("**/ai/config.js",lambda route:route.fulfill(
+        content_type="application/javascript",
+        body='window.chatConfig={url:"",publishableKey:""}'))
     with page.expect_popup() as popup:
         page.click("#chat")
     chat=popup.value
@@ -58,6 +61,7 @@ def smoke(browser, mobile, base):
     assert "belum terhubung" in chat.inner_text("#status")
     assert page.input_value("#learnJob")=="B"
     chat.close()
+    page.context.unroute("**/ai/config.js")
     page.goto(base+"/index.html#simulasi-pengajuan")
     page.wait_for_selector("#simJob")
     page.route("**/ai/config.js",lambda route:route.fulfill(

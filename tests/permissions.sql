@@ -1,14 +1,12 @@
--- Run in the SQL Editor on a disposable project with two test accounts.
+-- Run in the SQL Editor on a test project. Both synthetic users roll back.
 begin;
 do $$
 declare
   ids uuid[];
   key uuid := gen_random_uuid();
 begin
-  select array_agg(id) into ids from (select id from auth.users order by id limit 2) users;
-  if coalesce(array_length(ids, 1), 0) <> 2 then
-    raise exception 'Create two test accounts first';
-  end if;
+  ids := array[gen_random_uuid(),gen_random_uuid()];
+  insert into auth.users(id,email) select x,x::text||'@example.invalid' from unnest(ids) x;
   perform set_config('test.thread',key::text,true);
   perform set_config('request.jwt.claim.sub',ids[1]::text,true);
   insert into public.ai_turns(owner_id,thread_id,position,question,answer)
@@ -51,4 +49,6 @@ begin
   end loop;
   if public.ai_reserve(auth.uid()) then raise exception 'Quota not enforced'; end if;
 end $$;
+reset role;
+select 'rls and quota passed' as outcome;
 rollback;
