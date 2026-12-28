@@ -42,12 +42,10 @@ Edit versi ZIP agar konten dan tampilan mudah dipisah. Semua perubahan pada GitH
 | style.css | Warna, tata letak desktop dan ponsel, serta aturan cetak A4 |
 | hero.svg | Ilustrasi vektor dari halaman 7 desain Jafung yang diberikan |
 | Manrope_*.ttf dan OFL.txt | Font cadangan Manrope beserta lisensi. Situs mendahulukan Plus Jakarta Sans jika tersedia di perangkat. |
-| tests/smoke.cjs | Uji logika sederhana menggunakan Node.js, opsional untuk pengembang |
 
 Untuk menambah materi pembelajaran, kembangkan koleksi `modules` pada `learning.js` dengan tujuan belajar, materi, dan kuis. Skenario simulasi dikelola pada objek `tracks` di berkas yang sama. Gunakan regulasi yang telah diperiksa dan cantumkan sumber serta status keberlakuannya sebelum menjadikannya materi rujukan.
 
 - Setiap entri `regulations` memuat `title`, `number`, `year`, `publisher`, `topic`, `job`, `description`, `checked` (tanggal pengecekan), dan `url`.
-- Setiap entri `forms` memuat `title`, `format`, `version`, `publisher`, `description`, `checked`, dan `url`.
 
 ## Pemeriksaan setelah publikasi
 
@@ -60,4 +58,4 @@ Untuk menambah materi pembelajaran, kembangkan koleksi `modules` pada `learning.
 - Pada Simulasi angka kredit, masukkan 75,5 dan 100. Hasil seharusnya 24,5 tersisa dengan capaian 75,5%. Coba juga 110 dan 100, nilai negatif, dan target nol.
 - Coba pada ponsel dan desktop. Periksa menu, tombol kembali, dan penutupan dialog dengan Escape.
 
-Pengembang dapat menjalankan `node tests/smoke.cjs` dari folder utama untuk menguji logika dengan objek DOM tiruan. Uji ini tidak mengukur tata letak dan perilaku browser asli.
+Pengujian akhir tetap perlu dilakukan pada browser desktop dan perangkat seluler sebelum digunakan lebih luas.
