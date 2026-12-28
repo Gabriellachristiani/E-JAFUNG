@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Asisten AI · E-JAFUNG</title>
+  <link rel="stylesheet" href="ai/chat.css">
+  <script src="ai/config.js" defer></script>
+  <script src="ai/chat.js" defer></script>
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2V8M16 5H22"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></symbol>
+  </svg>
+  <aside id="side">
+    <a class="brand" href="index.html"><span aria-hidden="true">←</span> Portal Jafung</a>
+    <button id="fresh"><svg aria-hidden="true"><use href="#plus"/></svg>Chat baru</button>
+    <h2>Riwayat chat</h2>
+    <nav id="threads" aria-label="Riwayat chat"></nav>
+    <a href="index.html#pembelajaran">Pusat Pembelajaran ↗</a>
+    <a href="index.html#simulasi-pengajuan">Simulasi Pengajuan ↗</a>
+    <button id="logout" hidden>Keluar dari akun</button>
+  </aside>
+  <button id="overlay" hidden aria-label="Tutup riwayat"></button>
+  <main>
+    <header>
+      <button id="menu" aria-label="Riwayat dan menu" aria-controls="side" aria-expanded="false">☰</button>
+      <strong>E-JAFUNG <b>AI</b></strong>
+      <button id="remove" hidden>Hapus chat</button>
+      <button id="login" hidden>Masuk</button>
+    </header>
+    <div id="scroll">
+      <section id="welcome">
+        <div class="mark"><svg aria-hidden="true"><use href="#star"/></svg></div>
+        <h1>Apa yang ingin Anda bahas?</h1>
+        <p>Tanyakan topik apa pun atau mulai dari salah satu contoh ini.</p>
+        <div id="ideas">
+          <button data-prompt="Bantu saya menyusun kerangka notula rapat dengan bagian keputusan dan tindak lanjut."><span>✎</span>Susun notula rapat</button>
+          <button data-prompt="Jelaskan cara menggunakan SUMIFS di Excel untuk merekap anggaran per unit. Gunakan data rekaan."><span>∑</span>Pelajari rumus Excel</button>
+          <button data-prompt="Buat soal latihan tentang perbedaan catatan inventaris BMN dan kondisi fisik. Bahas jawaban setelah saya mencoba."><span>◎</span>Latihan kasus BMN</button>
+          <button data-prompt="Bantu saya mencari tiga ide kegiatan belajar yang menarik untuk tim kecil."><span>✧</span>Cari ide kegiatan</button>
+        </div>
+      </section>
+      <div id="messages" role="log" aria-label="Percakapan"></div>
+    </div>
+    <div class="compose">
+      <p id="status" role="status">Memeriksa konfigurasi layanan…</p>
+      <form id="composer">
+        <textarea id="question" rows="3" maxlength="4000" placeholder="Tanyakan apa saja…" aria-label="Pertanyaan" required></textarea>
+        <div class="tools">
+          <input type="file" id="file" accept=".pdf,.txt,.md,.csv" hidden>
+          <button type="button" id="attach" aria-label="Lampirkan berkas"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+          <span id="formats">PDF · CSV · TXT · MD</span>
+          <button id="detach" type="button" hidden></button>
+          <button id="send" type="submit" disabled aria-label="Kirim pertanyaan">↑</button>
+        </div>
+      </form>
+      <small>Pertanyaan, lampiran, dan hingga 6 tanya-jawab terakhir dikirim ke Gemini. Teks percakapan disimpan di akun Anda.<br>Hindari data pribadi dan dokumen internal. Periksa kembali jawaban AI.</small>
+    </div>
+  </main>
+  <dialog aria-labelledby="authTitle">
+    <form id="access" method="dialog">
+      <h2 id="authTitle">Masuk ke E-JAFUNG AI</h2>
+      <p>Gunakan akun yang disediakan pengelola.</p>
+      <label>Email<input id="email" type="email" autocomplete="username" required></label>
+      <label>Kata sandi<input id="password" type="password" autocomplete="current-password" required></label>
+      <p id="authError" role="alert"></p>
+      <button id="submitLogin">Masuk</button>
+      <button type="button" id="closeLogin">Batal</button>
+    </form>
+  </dialog>
+</body>
+</html>

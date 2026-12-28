@@ -4,15 +4,15 @@ Prototipe interaktif E-JAFUNG untuk pembelajaran dan simulasi proses jabatan fun
 
 ## Menjalankan di komputer
 
-Ekstrak seluruh ZIP ke satu folder. Klik dua kali `index.html` di folder itu, lalu buka dengan peramban modern yang mengaktifkan JavaScript. Simpan berkas pendukung dalam susunan aslinya. Tidak ada instalasi paket, proses build, akun, atau koneksi database.
+Ekstrak seluruh ZIP ke satu folder. Klik dua kali `index.html` di folder itu, lalu buka dengan peramban modern yang mengaktifkan JavaScript. Simpan berkas pendukung dalam susunan aslinya. Materi dan simulasi dapat dipakai secara lokal tanpa akun. Untuk chat daring, ikuti bagian E-JAFUNG AI di bawah.
 
-Jika menerima juga versi mandiri berupa satu berkas HTML di luar ZIP, cukup gunakan berkas mandiri itu saja. Kedua versi mempunyai fungsi yang sama.
+Versi HTML mandiri yang lama tidak menyertakan halaman chat baru.
 
 ## Menayangkan melalui GitHub Pages
 
 1. Buka [GitHub](https://github.com/new) lalu buat repositori, misalnya `portal-jafung`. Gunakan akun dan pengaturan visibilitas yang sesuai untuk materi yang akan ditampilkan.
 2. Di tab **Code**, gunakan **Add file → Upload files**. Pada repositori baru yang kosong, gunakan tautan **uploading an existing file**.
-3. Unggah isi folder hasil ekstraksi. Pastikan `index.html` berada di tingkat paling atas dan sejajar dengan `app.js`, `data.js`, `style.css`, `hero.svg`, kedua font TTF, dan `OFL.txt`. Jangan unggah ZIP sebagai pengganti isi folder. Jika memakai versi mandiri, cukup unggah satu `index.html` tersebut.
+3. Unggah isi folder hasil ekstraksi. Pastikan `index.html` berada di tingkat paling atas dan sejajar dengan `ai.html`, folder `ai/`, `learning.js`, `app.js`, `data.js`, `style.css`, `hero.svg`, kedua font TTF, dan `OFL.txt`. Jangan unggah ZIP sebagai pengganti isi folder. Jika memakai versi mandiri, cukup unggah satu `index.html` tersebut.
 4. Simpan melalui **Commit changes** ke cabang utama.
 5. Buka **Settings → Pages**. Di **Build and deployment**, pilih **Deploy from a branch**, pilih cabang yang memuat berkas (biasanya `main`) dan folder **/(root)**. Klik **Save**.
 6. Setelah proses publikasi berhasil, buka tautan yang ditampilkan di halaman **Pages**. Uji ulang pencarian, panduan, dan simulasi di situs yang ditayangkan.
@@ -22,12 +22,41 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 ## Batas penggunaan
 
 - Gunakan hanya konten yang boleh diakses publik. Jangan masukkan NIP, berkas internal, kata sandi, atau kunci API ke repositori. Halaman Pages dapat diakses publik walaupun repositori bersifat privat. Konfirmasikan izin publikasi instansi sebelum menggunakan identitas dan materi resmi.
-- Portal tidak menyimpan pilihan pengguna ke server, cookie, atau penyimpanan lokal. Muat ulang halaman untuk memulai sesi baru. Konten situs dibaca dari berkas statis. Layanan hosting tetap dapat mencatat permintaan halaman.
+- Pilihan belajar dan simulasi hanya berlaku di memori halaman. Muat ulang halaman untuk memulai sesi baru. Konten situs dibaca dari berkas statis. Layanan hosting tetap dapat mencatat permintaan halaman.
 - Pusat Pembelajaran menyediakan modul materi dan kuis berdasarkan jabatan. Modul dan skenario saat ini bersifat ilustratif.
 - Simulasi Proses Pengajuan menyediakan latihan bertahap untuk pengangkatan, kenaikan jenjang, dan persiapan uji kompetensi. Skor latihan bukan hasil penilaian resmi.
-- Progres belajar hanya disimpan di memori halaman selama sesi. Belum ada akun, database, atau penyimpanan lintas perangkat.
-- “Tanya AI” masih menggunakan percakapan yang telah disiapkan, bukan layanan AI yang terhubung.
+- Progres belajar hanya disimpan di memori halaman selama sesi. Riwayat AI terpisah dari progres belajar.
+- “Tanya AI” membuka tab baru. Pengiriman dinonaktifkan sampai layanan dikonfigurasi.
 - Regulasi hanya dapat ditampilkan setelah sumber resmi dan status keberlakuannya diverifikasi. Materi contoh tidak dapat dipakai untuk keputusan kepegawaian.
+
+## E-JAFUNG AI
+
+`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Tombol **Tanya AI** membuka tab terpisah agar progres di tab semula tetap tersedia.
+
+### Mengaktifkan lingkungan uji
+
+1. Gunakan proyek Supabase khusus uji. Matikan pendaftaran publik dan akun anonim. Sediakan dua akun uji dengan email terkonfirmasi dan kata sandi. Akun yang sudah terdaftar dan terkonfirmasi di proyek ini dapat mengakses AI.
+2. Tinjau dan terapkan `supabase/migrations/20261228000100_ai_chat.sql` satu kali melalui SQL Editor. Aktifkan akses Data API untuk skema public. Jalankan `tests/permissions.sql` di proyek uji melalui SQL Editor untuk memeriksa pemisahan akun. Skrip diakhiri rollback.
+3. Di **Edge Functions → Secrets**, atur `CHAT_ORIGIN` sesuai asal halaman tanpa path atau garis miring akhir (misalnya `https://gabriellachristiani.github.io`), `GEMINI_MODEL` sesuai ID model yang mendukung generateContent dan PDF (tanpa awalan models/), serta `GEMINI_API_KEY`. Kunci Gemini dan kunci rahasia Supabase harus tetap di server. Jangan menuliskannya ke berkas aplikasi atau log.
+4. Dari root repo, jalankan `supabase login`, lalu `supabase functions deploy ai-chat --project-ref PROJECT_REF` menggunakan Supabase CLI. Ganti PROJECT_REF dengan ID proyek uji. Biarkan verifikasi JWT aktif. Fungsi juga memeriksa pengguna melalui Auth sebelum mengakses riwayat.
+5. Isi hanya `url` (https://PROJECT_REF.supabase.co) dan `publishableKey` (awalan sb_publishable_) di `ai/config.js`. Biarkan nilai kosong jika layanan belum siap. Untuk uji lokal gunakan `python -m http.server 8000 --bind 127.0.0.1` dan set CHAT_ORIGIN ke `http://127.0.0.1:8000`. Hentikan server setelah uji. Untuk penggunaan daring pilih origin HTTPS khusus yang dikelola dan dipercaya.
+6. Masuk dengan akun pertama. Uji pertanyaan umum, lampiran contoh, tindak lanjut dan buka ulang percakapan. Keluar, masuk dengan akun kedua, lalu pastikan chat pertama tidak terlihat. Masuk kembali ke akun pertama dan uji hapus chat. Tinjau izin, retensi, anggaran API dan persetujuan pengiriman data ke penyedia sebelum dipakai pegawai.
+
+### Batas dan privasi
+
+- Pakai data contoh atau publik. Gemini menerima pertanyaan, hingga enam pasang tanya-jawab sebelumnya dan satu lampiran pada giliran saat ini. E-JAFUNG hanya menyimpan pertanyaan, jawaban (termasuk kutipan bila ada), jenis lampiran, identitas akun, nomor urut, waktu dan ID percakapan di PostgreSQL. Hapus chat berlaku pada riwayat aplikasi. Retensi pihak penyedia mengikuti konfigurasi dan ketentuan penyedia.
+- Batas awal per akun 20 permintaan per jam kalender, termasuk kegagalan setelah reservasi kuota. Maksimal 100 pasang tanya-jawab per chat dan 4.000 karakter per pertanyaan. Jika dua tab mengirim ke posisi yang sama, buka kembali riwayat saat terjadi konflik.
+- PDF hingga 1 MiB. CSV, TXT, MD dalam UTF-8 hingga 48.000 byte. Untuk Excel, ekspor lembar yang dipilih ke CSV. Untuk Word, simpan ke PDF atau TXT. Lampirkan kembali jika pertanyaan berikutnya memerlukan berkas asli.
+- Token akses hanya ada di memori tab. Masuk kembali setelah memuat ulang atau sesi berakhir. Pengguna dapat menghapus percakapan miliknya. Akses baca dan hapus dibatasi RLS. Hanya fungsi server yang menulis hasil dan menambah kuota.
+- Model menerima deskripsi singkat portal, tanpa pencarian web atau basis regulasi terverifikasi. Jawaban perlu ditinjau. Chat tidak menentukan kelayakan ASN.
+
+### Pengujian
+
+- `node --test tests/chat.test.mjs` menggunakan Node 22+ dengan layanan tiruan.
+- `python -m pip install playwright`, `python -m playwright install chromium`, lalu `python tests/chat-browser.py` untuk uji desktop dan ponsel dengan respons jaringan tiruan. Jalankan dari root repo dengan konfigurasi publik kosong.
+- Uji integrasi proyek nyata perlu dilakukan terpisah menggunakan data rekaan.
+
+Rujukan pengelola meliputi [Supabase Auth untuk Edge Functions](https://supabase.com/docs/guides/functions/auth), [server secrets](https://supabase.com/docs/guides/functions/secrets), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) dan [Gemini generateContent](https://ai.google.dev/api/generate-content).
 
 ## Mengubah isi
 
@@ -36,7 +65,7 @@ Edit versi ZIP agar konten dan tampilan mudah dipisah. Semua perubahan pada GitH
 | Berkas | Kegunaan |
 | --- | --- |
 | index.html | Struktur halaman utama |
-| data.js | Profil simulasi, topik, daftar periksa, FAQ, jawaban asisten dan referensi |
+| data.js | Profil simulasi, topik, daftar periksa, FAQ dan referensi |
 | learning.js | Modul e-learning, kuis, simulasi proses pengajuan, evaluasi, dan progres sesi |
 | app.js | Navigasi, pemilihan jalur, pencarian, perhitungan dan pencetakan |
 | style.css | Warna, tata letak desktop dan ponsel, serta aturan cetak A4 |
