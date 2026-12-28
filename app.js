@@ -128,18 +128,18 @@ function article(){return page(lead('Materi persiapan uji kompetensi','Bahan bel
  ${[['Kenali ruang lingkup tugas','Pelajari gambaran tugas dan istilah jabatan yang ingin didalami.'],['Latih penjelasan contoh pekerjaan','Rangkum tujuan, langkah, dan hasil dari satu contoh kegiatan. Hindari mencantumkan data pribadi.'],['Konfirmasi rujukan','Tanyakan materi, format, dan jadwal ujian kepada pengelola. Rujukan resmi belum tersedia.']].map(([a,b],i)=>`<div class="card rows"><h3>0${i+1} · ${a}</h3><p>${b}</p></div>`).join('')}
  <div>${link('Buka glosarium','belajar')}</div></div>`)}
 function documents(isReg){
- const source=isReg?regulations:forms;
- return page(lead(isReg?'Regulasi':'Formulir',isReg?'Temukan ketentuan dari sumber resmi yang sudah diperiksa.':'Temukan pratinjau formulir kosong yang bersumber resmi.')+`<div class="stack">
- ${isReg||source.length?`<form id="docs" class="searchbar">${icon('search')}<input id="docQuery" type="search" aria-label="Cari dokumen" placeholder="${isReg?'Cari judul atau nomor peraturan':'Cari formulir'}"><button class="primary">Cari</button></form>`:''}
+ const source=regulations;
+ return page(lead('Regulasi','Temukan ketentuan dari sumber resmi yang sudah diperiksa.')+`<div class="stack">
+ ${source.length?`<form id="docs" class="searchbar">${icon('search')}<input id="docQuery" type="search" aria-label="Cari dokumen" placeholder="Cari judul atau nomor peraturan"><button class="primary">Cari</button></form>`:''}
  ${isReg?`<div class="actions">${['Topik','Tahun','Penerbit','Jabatan'].map((n,i)=>field(n,'doc'+i,unique(source.map(r=>String(r[['topic','year','publisher','job'][i]]))),'','Semua',!source.length)).join('')}</div>`:''}
  <div id="docList" class="rows" aria-live="polite">${docRows(source,isReg)}</div><div>${link('Kembali ke panduan','kenaikan')}</div></div>`)
 }
 function docRows(rows,reg){
- if(!rows.length)return `<div class="empty rows"><h3>${reg?'Belum ada regulasi terverifikasi':'Belum ada formulir yang dapat diunduh'}</h3><p>${reg?'Dokumen dan tautan resmi akan ditampilkan setelah sumber diperiksa.':'Berkas kosong akan ditampilkan setelah sumber dan versinya diperiksa.'}</p></div>`;
- return rows.map(r=>`<article class="card rows"><h3>${esc(r.title)}</h3><p>${esc(reg?[r.number,r.year,r.publisher,r.topic,r.job].join(' · '):[r.format,r.version,r.publisher].join(' · '))}</p><p>${esc(r.description)}</p><small>Sumber diperiksa pada ${esc(r.checked)}</small>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${reg?'Buka peraturan resmi':'Buka formulir kosong'} ↗</a>`:''}</article>`).join('')
+ if(!rows.length)return `<div class="empty rows"><h3>Belum ada regulasi terverifikasi</h3><p>Dokumen dan tautan resmi akan ditampilkan setelah sumber diperiksa.</p></div>`;
+ return rows.map(r=>`<article class="card rows"><h3>${esc(r.title)}</h3><p>${esc([r.number,r.year,r.publisher,r.topic,r.job].join(' · '))}</p><p>${esc(r.description)}</p><small>Sumber diperiksa pada ${esc(r.checked)}</small>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Buka peraturan resmi ↗</a>`:''}</article>`).join('')
 }
 function findDocs(){
- const reg=route==='regulasi',source=reg?regulations:forms;
+ const reg=true,source=regulations;
  const rows=source.filter(r=>matches([r.title,r.number,r.description].join(' '),$('#docQuery').value)&&(!reg||['topic','year','publisher','job'].every((k,i)=>!$('#doc'+i).value||$('#doc'+i).value===String(r[k]))));
  $('#docList').innerHTML=source.length&&!rows.length?'<p>Dokumen tidak ditemukan.</p>'+btn('Hapus filter','clearDocs'):docRows(rows,reg);
 }
