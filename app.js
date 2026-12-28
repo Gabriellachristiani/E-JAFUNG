@@ -44,7 +44,7 @@ function menu(open){
 }
 function navigation(){
  const active=['pengangkatan','ukom','materi','cetak'].includes(route)?'kenaikan':route;
- $('#menu').innerHTML=links.map(([id,title],i)=>`<a href="#${id}" class="${i>3?'extra':''}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('');
+ $('#menu').innerHTML=links.map(([id,title],i)=>`<a href="#${id}" class="${i>5?'extra':''}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('');
  menu(false);
 }
 function searchBar(value=''){
