@@ -24,7 +24,7 @@ const faq = [
 const assistant = [
  ['Bagaimana cara naik jenjang?','Pilih jabatan dan jenjang tujuan pada panduan, lalu periksa persiapan. Konfirmasikan syarat yang berlaku dengan pengelola kepegawaian.','Buka panduan','kenaikan'],
  ['Di mana mencari regulasi?','Buka Regulasi untuk melihat rujukan yang sudah diperiksa. Jika belum tersedia, hubungi pengelola kepegawaian.','Buka regulasi','regulasi'],
- ['Apakah ada formulir kosong?','Buka Formulir untuk mengecek ketersediaan. Jika belum ada, mintalah versi yang berlaku kepada pengelola kepegawaian.','Buka formulir','formulir']
+ ['Bagaimana mulai belajar di E-JAFUNG?','Pilih jabatan pada Pusat Pembelajaran, selesaikan modul dan kuis, lalu lanjutkan dengan simulasi proses pengajuan.','Buka pembelajaran','pembelajaran']
 ];
 // Hanya tambahkan dokumen publik yang telah diperiksa. Struktur entri ada di README.
 const regulations = [];
