@@ -35,9 +35,9 @@ window.learningFeature = (() => {
       '<div class="panel rows"><h3>Bagaimana pembelajaran bekerja?</h3><p>Pilih modul, pelajari materi, jawab kuis, lalu lihat pembahasan. Materi contoh dapat disesuaikan dengan uraian jabatan dan regulasi yang telah diverifikasi.</p>'+btn('Lihat progres belajar','goProgress')+'</div>');
   }
   function modulePage(){
-    const m=modules.find(x=>x.id===state.module)||modules[0];
+    const m=modules.find(x=>x.id===state.module)||modules[0],j=job();
     return shell('Modul Pembelajaran',jobName()+' · '+m.duration,
-      '<a class="back" href="#pembelajaran">← Kembali ke pusat pembelajaran</a><span class="badge">Materi simulasi · '+m.level+'</span><h2>'+m.title+'</h2><p>'+m.summary+'</p>'+
+      '<a class="back" href="#pembelajaran">← Kembali ke pusat pembelajaran</a><span class="badge">Materi simulasi · '+m.level+'</span><h2>'+m.title+'</h2><p>'+m.summary+'</p><article class="card rows"><h3>Konteks jabatan yang dipilih</h3><p><strong>Bidang:</strong> '+esc(j?.field||'-')+'</p><p><strong>Contoh tugas:</strong> '+esc(j?.task||'-')+'</p><p><strong>Kompetensi:</strong> '+esc(j?.skill||'-')+'</p><p><strong>Contoh kegiatan:</strong> '+esc(j?.example||'-')+'</p></article>'+
       m.lessons.map((l,i)=>'<article class="card rows"><span class="small">MATERI 0'+(i+1)+'</span><h3>'+l[0]+'</h3><p>'+l[1]+'</p></article>').join('')+
       '<section class="card rows"><h3>Uji pemahaman</h3><p>'+m.quiz.q+'</p><div class="rows">'+m.quiz.options.map((o,i)=>'<label class="quiz-option"><input type="radio" name="learnQuiz" value="'+i+'"><span>'+esc(o)+'</span></label>').join('')+'</div>'+
       btn('Periksa jawaban','checkQuiz','primary')+'<div id="learnFeedback" aria-live="polite"></div>'+(state.completed.includes(m.id)?'<span class="badge">Modul telah diselesaikan</span>':'')+'</section>');
@@ -46,7 +46,7 @@ window.learningFeature = (() => {
     const t=tracks[state.track],answers=state.answers[state.track]||{},idx=Object.keys(answers).length,done=idx>=t.steps.length;
     const step=t.steps[Math.min(idx,t.steps.length-1)],score=t.steps.reduce((n,s,i)=>n+(answers[i]===s.a?1:0),0);
     return shell('Simulasi Proses Pengajuan','Latihan mengambil keputusan dalam skenario pengajuan jabatan fungsional. Ini bukan proses pengajuan resmi.',
-      '<label>Jenis simulasi<select id="simTrack">'+Object.entries(tracks).map(([k,v])=>'<option value="'+k+'" '+(k===state.track?'selected':'')+'>'+v.title+'</option>').join('')+'</select></label>'+
+      '<label>Jabatan fungsional<select id="simJob">'+jobs.map(j=>'<option value="'+esc(j.id)+'" '+(j.id===state.job?'selected':'')+'>'+esc(j.name)+'</option>').join('')+'</select></label><label>Jenis simulasi<select id="simTrack">'+Object.entries(tracks).map(([k,v])=>'<option value="'+k+'" '+(k===state.track?'selected':'')+'>'+v.title+'</option>').join('')+'</select></label>'+
       '<div class="panel rows"><span class="badge">Latihan interaktif · '+esc(jobName())+'</span><h2>'+t.title+'</h2><p>'+t.intro+'</p><div class="progress-line"><span style="width:'+Math.round(idx/t.steps.length*100)+'%"></span></div><small>Tahap '+Math.min(idx+1,t.steps.length)+' dari '+t.steps.length+'</small></div>'+
       (done?'<section class="card rows"><span class="badge">Simulasi selesai</span><h2>Skor latihan: '+score+'/'+t.steps.length+'</h2><p>'+(score===t.steps.length?'Bagus! Semua keputusan latihan tepat.':'Pelajari kembali pembahasan setiap tahap, lalu coba ulangi simulasi.')+'</p>'+
       t.steps.map((s,i)=>'<div class="simulation-review"><strong>Tahap '+(i+1)+'</strong><p>'+esc(s.q)+'</p><p class="small">Jawaban latihan: '+esc(s.o[answers[i]])+'</p><p>'+esc(s.why)+'</p></div>').join('')+btn('Ulangi simulasi','resetSimulation','primary')+'</section>':
@@ -83,6 +83,7 @@ window.learningFeature = (() => {
   }
   function change(el){
     if(el.id==='learnJob'){state.job=el.value;state.completed=[];if(location.hash==='#pembelajaran')window.draw();else location.hash='pembelajaran';return true;}
+    if(el.id==='simJob'){state.job=el.value;state.completed=[];window.draw();return true;}
     if(el.id==='simTrack'){state.track=el.value;if(location.hash==='#simulasi-pengajuan')window.draw();else location.hash='simulasi-pengajuan';return true;}
     return false;
   }
