@@ -28,4 +28,3 @@ const assistant = [
 ];
 // Hanya tambahkan dokumen publik yang telah diperiksa. Struktur entri ada di README.
 const regulations = [];
-const forms = [];
