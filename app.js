@@ -34,7 +34,7 @@ const levels=()=>Object.keys(job()?.levels||{});
 const ready=()=>state.now&&state.goal&&levels().indexOf(state.goal)>levels().indexOf(state.now);
 const jobField=()=>field('Jabatan','jabatan',jobs.map(j=>[j.id,j.name]),state.job,'Pilih jabatan');
 const note='Centang hanya membantu Anda menyiapkan dokumen. Kelengkapan resmi diperiksa oleh pihak berwenang.';
-const links=[['beranda','Beranda'],['kenaikan','Panduan'],['regulasi','Regulasi'],['pembelajaran','Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['pengangkatan','Pengangkatan'],['ukom','Uji Kompetensi'],['direktori','Direktori jabatan'],['simulasi','Simulasi angka kredit'],['belajar','Ruang Belajar']];
+const links=[['beranda','Beranda'],['direktori','Direktori Jabatan'],['pembelajaran','Pusat Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['regulasi','Regulasi'],['simulasi','Simulasi Angka Kredit'],['belajar','Ruang Belajar']];
 $('#logo').innerHTML=icon('book');
 $('#chat').innerHTML=icon('chat')+'Tanya AI';
 $('#hamburger').innerHTML=icon('menu')+'Menu';
