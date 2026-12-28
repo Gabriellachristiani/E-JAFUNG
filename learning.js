@@ -60,7 +60,7 @@ window.learningFeature = (() => {
       '<div class="actions">'+btn('Lanjutkan belajar','goLearning','primary')+btn('Mulai simulasi pengajuan','goSimulation')+'</div><p class="small">Progres belum disimpan ke akun atau database. Memuat ulang halaman akan menghapus progres sesi.</p>');
   }
   function action(cmd,param){
-    if(cmd==='learnModule'){state.module=param;location.hash='modul';return true;}
+    if(cmd==='learnModule'){state.module=param;if(location.hash==='#modul')window.draw();else location.hash='modul';return true;}
     if(cmd==='checkQuiz'){
       const selected=document.querySelector('input[name="learnQuiz"]:checked'),m=modules.find(x=>x.id===state.module)||modules[0],feedback=document.querySelector('#learnFeedback');
       if(!selected){feedback.innerHTML='<p class="err">Pilih jawaban terlebih dahulu.</p>';return true;}
@@ -74,16 +74,16 @@ window.learningFeature = (() => {
       answers[idx]=Number(selected.value);const step=t.steps[idx],ok=answers[idx]===step.a;
       feedback.innerHTML='<div class="panel rows"><span class="badge">'+(ok?'Pilihan tepat':'Pilihan belum tepat')+'</span><p>'+esc(step.why)+'</p>'+btn(idx+1===t.steps.length?'Lihat hasil simulasi':'Lanjut ke tahap berikutnya','nextSimulation','primary')+'</div>';return true;
     }
-    if(cmd==='nextSimulation'){location.hash='simulasi-pengajuan';return true;}
-    if(cmd==='resetSimulation'){state.answers[state.track]={};location.hash='simulasi-pengajuan';return true;}
+    if(cmd==='nextSimulation'){if(location.hash==='#simulasi-pengajuan')window.draw();else location.hash='simulasi-pengajuan';return true;}
+    if(cmd==='resetSimulation'){state.answers[state.track]={};window.draw();return true;}
     if(cmd==='goProgress'){location.hash='progres';return true;}
     if(cmd==='goLearning'){location.hash='pembelajaran';return true;}
     if(cmd==='goSimulation'){location.hash='simulasi-pengajuan';return true;}
     return false;
   }
   function change(el){
-    if(el.id==='learnJob'){state.job=el.value;state.completed=[];location.hash='pembelajaran';return true;}
-    if(el.id==='simTrack'){state.track=el.value;location.hash='simulasi-pengajuan';return true;}
+    if(el.id==='learnJob'){state.job=el.value;state.completed=[];if(location.hash==='#pembelajaran')window.draw();else location.hash='pembelajaran';return true;}
+    if(el.id==='simTrack'){state.track=el.value;if(location.hash==='#simulasi-pengajuan')window.draw();else location.hash='simulasi-pengajuan';return true;}
     return false;
   }
   return {home,modulePage,simulationPage,progressPage,action,change};
