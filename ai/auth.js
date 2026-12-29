@@ -17,22 +17,14 @@
         <h2 id="accountTitle">Masuk ke E-JAFUNG</h2>
         <button type="button" id="closeAccount" aria-label="Tutup akun">×</button>
       </div>
-      <form id="portalLogin" method="dialog">
-        <div id="accountModes" role="group" aria-label="Jenis akun">
-          <button type="button" id="userMode" aria-pressed="true">User</button>
-          <button type="button" id="adminMode" aria-pressed="false">Super Admin</button>
-        </div>
-        <p id="accountHint"></p>
-        <label>Email<input id="accountEmail" type="email" autocomplete="username" required maxlength="254" placeholder="nama@email.com"></label>
-        <label id="passwordField" hidden>Kata sandi E-JAFUNG<input id="accountPassword" type="password" autocomplete="current-password" required disabled></label>
-        <label id="codeField" hidden>Kode verifikasi<input id="accountCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required disabled></label>
-        <p id="accountFeedback" role="status" aria-live="polite"></p>
-        <button id="submitAccount" type="submit">Kirim kode</button>
-        <div id="codeActions" hidden>
-          <button type="button" id="changeAccount">Mulai ulang</button>
-          <button type="button" id="resendCode">Kirim ulang</button>
-        </div>
+      <p id="accountHint"></p>
+      <button type="button" id="googleLogin" hidden>Masuk dengan Google</button>
+      <form id="portalLogin" method="dialog" hidden>
+        <label>Email akun uji<input id="accountEmail" type="email" autocomplete="username" required maxlength="254"></label>
+        <label>Kata sandi E-JAFUNG<input id="accountPassword" type="password" autocomplete="current-password" required></label>
+        <button id="submitAccount" type="submit">Masuk dengan akun uji</button>
       </form>
+      <p id="accountFeedback" role="status" aria-live="polite"></p>
       <section id="signedAccount" hidden>
         <p id="accountAddress"></p>
         <button type="button" id="signOut">Keluar dari akun</button>
@@ -40,9 +32,9 @@
     </dialog>`);
   const el = id => document.getElementById(id);
   const dialog = el("accountDialog"), email = el("accountEmail"), password = el("accountPassword"),
-    code = el("accountCode"), feedback = el("accountFeedback"), submit = el("submitAccount");
-  let session=null, adminMode=false, pending=null, verifying=false, busy=false, generation=0;
-  let expiryTimer, resendTimer, retryAt=0;
+    feedback = el("accountFeedback"), submit = el("submitAccount"), google=el("googleLogin"),
+    form=el("portalLogin"), hint=el("accountHint");
+  let session=null, generation=0, expiryTimer, pending;
   const clients=new Set();
   function apply(value) {
     clearTimeout(expiryTimer);
@@ -59,103 +51,109 @@
   }
   function clearPending() {
     generation++;
-    clearInterval(resendTimer);
-    void api.revoke(pending?.token);
+    pending?.();
     pending=null;
-    password.value=code.value="";
-    verifying=busy=false;
-    feedback.textContent="";
+    email.value=password.value=feedback.textContent="";
+    google.disabled=submit.disabled=false;
   }
-  function retry() {
-    const seconds=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
-    el("resendCode").textContent=seconds ? "Kirim ulang ("+seconds+" dtk)" : "Kirim ulang";
-    el("resendCode").disabled=busy || seconds>0;
-    if (!seconds) clearInterval(resendTimer);
+  function fail(error) {
+    feedback.textContent=error instanceof TypeError || error instanceof DOMException ?
+      "Gagal terhubung. Periksa koneksi dan izin pop-up." : error.message;
   }
-  function render() {
-    el("accountTitle").textContent=session ? button.textContent : verifying ? "Verifikasi email" : "Masuk ke E-JAFUNG";
-    el("signedAccount").hidden=!session;
-    el("portalLogin").hidden=!!session;
-    el("accountAddress").textContent=session?.email || "";
-    el("accountModes").hidden=verifying;
-    el("userMode").setAttribute("aria-pressed",String(!adminMode));
-    el("adminMode").setAttribute("aria-pressed",String(adminMode));
-    el("accountHint").textContent=verifying ?
-      "Masukkan kode dari email E-JAFUNG. Cek folder spam jika belum terlihat." :
-      adminMode ? "Khusus akun Tata Usaha. Setelah kata sandi diperiksa, kode dikirim ke email terdaftar." :
-      "Gunakan email pribadi atau kantor. Kami akan mengirim kode sekali pakai. Akun baru dibuat saat pertama kali masuk.";
-    email.readOnly=verifying || busy;
-    el("passwordField").hidden=password.disabled=!adminMode || verifying;
-    el("codeField").hidden=code.disabled=!verifying;
-    el("codeActions").hidden=!verifying;
-    submit.textContent=busy ? "Memproses…" : verifying ? "Verifikasi dan masuk" : adminMode ? "Lanjut dan kirim kode" : "Kirim kode";
-    for (const control of [el("userMode"),el("adminMode"),submit,el("changeAccount")]) control.disabled=busy;
-    code.readOnly=password.readOnly=busy;
-    retry();
-  }
-  function selectMode(admin) {
+  async function open() {
+    if (dialog.open) return;
     clearPending();
-    adminMode=admin;
-    email.value="";
-    render();
-    email.focus();
-  }
-  function open() {
-    if(dialog.open) return;
-    render();
+    const id=generation;
+    el("accountTitle").textContent=session ? button.textContent : "Masuk ke E-JAFUNG";
+    el("signedAccount").hidden=!session;
+    el("accountAddress").textContent=session?.email || "";
+    form.hidden=google.hidden=true;
+    hint.hidden=!!session;
+    hint.textContent="Memeriksa layanan login…";
     dialog.showModal();
-    if(!session) email.focus();
-  }
-  async function submitForm(resend=false) {
-    if(busy || session || (resend && Date.now()<retryAt)) return;
-    busy=true;
-    const attempt=generation, address=email.value.trim();
-    feedback.textContent="";
-    render();
+    if (session) return;
     try {
-      if (verifying && !resend) {
-        const result=await api.verify(address,code.value.trim(),pending);
-        if(attempt!==generation) return void api.revoke(result.access_token);
-        apply(result);
-        dialog.close();
-        return;
-      }
-      if (adminMode && !resend) {
-        const started=await api.begin(address,password.value);
-        if(attempt!==generation) return void api.revoke(started.token);
-        pending=started;
-      }
-      await api.send(address,adminMode);
-      if(attempt!==generation) return;
-      verifying=true;
-      code.value="";
-      retryAt=Date.now()+60000;
-      clearInterval(resendTimer);
-      resendTimer=setInterval(retry,1000);
-      if(resend) feedback.textContent="Gunakan kode terbaru dari email.";
-    } catch(err) {
-      if(attempt!==generation) return;
-      if(!verifying) { void api.revoke(pending?.token); pending=null; }
-      feedback.textContent=err instanceof TypeError || err.name==="TimeoutError" ?
-        "Koneksi terputus. Coba lagi." : err.message;
-      code.value="";
-    } finally {
-      if(attempt===generation) {
-        password.value="";
-        busy=false;
-        render();
-        if(verifying && dialog.open) code.focus();
+      const active=await api.enabled();
+      if (id!==generation || !dialog.open) return;
+      hint.textContent=active ?
+        "Pilih akun Google untuk mulai bertanya ke TAMFUNG. Peran akun ditentukan otomatis." :
+        "Login Google belum aktif. Sementara ini hanya akun uji Tata Usaha yang bisa masuk untuk menggunakan TAMFUNG.";
+      google.hidden=!active;
+      form.hidden=active;
+      (active ? google : email).focus();
+    } catch (error) {
+      if (id===generation) {
+        hint.textContent="Layanan login belum tersedia. Materi dan simulasi tetap bisa dibuka.";
+        fail(error);
       }
     }
   }
-  el("portalLogin").onsubmit=e=>{e.preventDefault();void submitForm();};
-  el("resendCode").onclick=()=>submitForm(true);
-  el("changeAccount").onclick=()=>selectMode(adminMode);
-  el("userMode").onclick=()=>selectMode(false);
-  el("adminMode").onclick=()=>selectMode(true);
+  function googleLogin() {
+    if (!window.BroadcastChannel || !window.crypto?.subtle)
+      throw new Error("Gunakan peramban terbaru dan buka portal lewat HTTPS.");
+    const popup=window.open("about:blank","_blank","popup,width=480,height=640");
+    if (!popup) throw new Error("Izinkan pop-up untuk masuk dengan Google, lalu coba lagi.");
+    return new Promise((resolve,reject)=>{
+      let channel,timer,done=false;
+      function finish(error) {
+        done=true;
+        clearTimeout(timer);
+        channel?.close();
+        if (error) {
+          try { popup.close(); } catch {}
+          reject(error);
+        }
+      }
+      pending=()=>finish(new Error("Login dibatalkan."));
+      timer=setTimeout(()=>finish(new Error("Waktu masuk habis. Silakan coba lagi.")),300000);
+      try {
+        popup.opener=null;
+        const key=crypto.randomUUID();
+        popup.sessionStorage.setItem("ej-google",key);
+        channel=new BroadcastChannel("ej-google-"+key);
+        api.prepare(location.href).then(flow=>{
+          if (done) return;
+          channel.onmessage=event=>{
+            if (done) return;
+            channel.postMessage("received");
+            const code=event.data?.code;
+            if (typeof code!=="string" || !code) return pending();
+            finish();
+            pending=null;
+            resolve(flow.exchange(code));
+          };
+          popup.location.replace(flow.authorize);
+        }).catch(finish);
+      } catch (error) { finish(error); }
+    });
+  }
+  async function signIn(usingGoogle) {
+    if (session || google.disabled || !dialog.open || google.hidden===usingGoogle) return;
+    const id=generation;
+    google.disabled=submit.disabled=true;
+    feedback.textContent=usingGoogle ? "Pilih akun di jendela Google. Tutup dialog ini untuk membatalkan." : "Memeriksa akun…";
+    try {
+      const attempt=usingGoogle ? googleLogin() : api.pilot(email.value.trim(),password.value);
+      password.value="";
+      const result=await attempt;
+      if (id!==generation || !dialog.open) return void api.revoke(result.access_token);
+      apply(result);
+      dialog.close();
+    } catch(error) {
+      if (id===generation) fail(error);
+    } finally {
+      if (id===generation) {
+        pending=null;
+        google.disabled=submit.disabled=false;
+        password.value="";
+      }
+    }
+  }
+  form.onsubmit=e=>{e.preventDefault();void signIn(false);};
+  google.onclick=()=>signIn(true);
   el("signOut").onclick=logout;
   el("closeAccount").onclick=()=>dialog.close();
-  dialog.onclose=()=>{clearPending();email.value="";adminMode=false;};
+  dialog.onclose=()=>{if (!dialog.open) clearPending();};
   button.onclick=open;
   window.addEventListener("pagehide",()=>{clearPending();apply(null);if(dialog.open)dialog.close();});
   window.portalAuth=Object.freeze({

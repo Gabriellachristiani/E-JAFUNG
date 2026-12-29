@@ -6,18 +6,14 @@ verify_jwt = true
 [auth]
 enable_signup = true
 enable_anonymous_sign_ins = false
+additional_redirect_urls = ["http://localhost:3000/google-callback.html"]
 
 [auth.email]
-enable_signup = true
+enable_signup = false
 enable_confirmations = true
-otp_expiry = 600
-otp_length = 6
-max_frequency = "60s"
 
-[auth.email.template.confirmation]
-subject = "Kode verifikasi akun E-JAFUNG"
-content_path = "./supabase/templates/login-code.html"
-
-[auth.email.template.magic_link]
-subject = "Kode masuk E-JAFUNG"
-content_path = "./supabase/templates/login-code.html"
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false

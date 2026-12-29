@@ -17,7 +17,7 @@ const tasks = {
  ukom:['Pelajari ruang lingkup tugas','Rangkum contoh pekerjaan tanpa data pribadi','Konfirmasi materi, format, dan jadwal ujian']
 };
 const faq = [
- ['Apakah saya perlu login?','Panduan dan latihan dapat dibuka tanpa akun. Pilih Masuk di bagian atas portal untuk mengirim pertanyaan ke TAMFUNG. User menggunakan kode email. Super Admin memerlukan kata sandi dan kode email Tata Usaha.'],
+ ['Apakah saya perlu login?','Panduan dan latihan dapat dibuka tanpa akun. Pilih Masuk di bagian atas portal untuk mengirim pertanyaan ke TAMFUNG. Saat login Google tersedia, pilih akun Google Anda. Portal mengenali peran User atau Super Admin secara otomatis.'],
  ['Apakah daftar saya tersimpan?','Centang hanya berlaku selama sesi ini. Cetak daftar jika ingin menyimpannya. Memuat ulang halaman akan menghapus pilihan Anda.'],
  ['Apakah hasil simulasi bisa dipakai untuk pengajuan?','Tidak. Hasil simulasi hanya membandingkan angka yang Anda masukkan dan tidak menentukan kelayakan.']
 ];
