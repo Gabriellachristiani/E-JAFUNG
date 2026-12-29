@@ -31,22 +31,34 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 
 ## TAMFUNG (Tanya Masalah Jafung)
 
-`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Klik **TAMFUNG** untuk membuka jendela chat kecil di kanan bawah. Anda bisa menggulir materi dan berpindah modul sambil tetap membuka chat. Klik **×** atau tekan **Esc** untuk menutupnya. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
+`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Di bagian atas portal, pilih **Masuk** lalu **User** atau **Super Admin**. Klik **TAMFUNG** untuk membuka jendela chat kecil di kanan bawah. Anda bisa menggulir materi dan berpindah modul sambil tetap membuka chat. Klik **×** atau tekan **Esc** untuk menutupnya. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
 
-### Status proyek uji E-JAFUNG
+### Akses portal
 
-Migrasi chat telah diterapkan ke proyek uji dan fungsi `ai-chat` telah dipasang dengan verifikasi JWT. Konfigurasi web memakai URL dan publishable key proyek ini. Untuk proyek yang sama, lewati penerapan ulang migrasi dan deployment jika tidak ada perubahan kode. Uji SQL memakai dua identitas sementara dalam satu transaksi yang dibatalkan.
+- Materi dan simulasi tetap dapat diakses tamu. Login berada di header portal. Menekan Kirim sebagai tamu membuka dialog akun dan mempertahankan draf. Pengiriman perlu dikonfirmasi kembali setelah login.
+- **User** menggunakan alamat email sendiri dan kode sekali pakai. Pengguna baru dapat mendaftar saat meminta kode.
+- **Super Admin** khusus untuk satu akun Tata Usaha yang ID dan email terverifikasinya cocok dengan data di skema privat. Masukkan kata sandi akun E-JAFUNG, kemudian kode email dalam 10 menit. Kode diterbitkan oleh Supabase Auth. Sesi yang hanya memakai kata sandi atau hanya memakai kode tidak memperoleh peran Super Admin.
+- Peran diverifikasi oleh server. Kedua peran hanya melihat dan menghapus percakapan masing-masing. Akun portal tidak memberi akses ke dashboard Supabase.
+- Saat keluar, draf, lampiran dan percakapan yang terlihat di panel dibersihkan. Gunakan tombol akun di header untuk keluar sebelum meninggalkan perangkat bersama.
 
-Sebelum mengaktifkan Gemini, batasi pendaftaran ke akun undangan, buat akun uji, periksa origin dan atur ketiga secret di langkah 3. Akses operator ke dashboard Supabase terpisah dari login pengguna portal. Jangan mengirim dokumen internal ke layanan uji.
+### Konfigurasi pengiriman dan aktivasi
 
-### Mengaktifkan lingkungan uji
+1. Gunakan proyek Supabase khusus E-JAFUNG. Terapkan migrasi ai_chat, portal_roles, dan portal_otp sesuai urutan. Daftarkan satu akun pengelola terverifikasi lewat SQL Editor privat menggunakan perintah berikut. Ganti parameter dengan alamat resmi. Jangan simpan alamat atau sandi akun di repositori.
 
-1. Gunakan proyek Supabase khusus uji. Matikan pendaftaran publik dan akun anonim. Sediakan dua akun uji dengan email terkonfirmasi dan kata sandi. Akun yang sudah terdaftar dan terkonfirmasi di proyek ini dapat mengakses AI.
-2. Tinjau dan terapkan `supabase/migrations/20261228073200_ai_chat.sql` satu kali melalui SQL Editor. Aktifkan akses Data API untuk skema public. Jalankan `tests/permissions.sql` di proyek uji melalui SQL Editor untuk memeriksa pemisahan akun. Skrip diakhiri rollback.
-3. Di **Edge Functions → Secrets**, atur `CHAT_ORIGIN` sesuai asal halaman tanpa path atau garis miring akhir (misalnya `https://gabriellachristiani.github.io`), `GEMINI_MODEL` sesuai ID model yang mendukung generateContent dan PDF (tanpa awalan models/), serta `GEMINI_API_KEY`. Kunci Gemini dan kunci rahasia Supabase harus tetap di server. Jangan menuliskannya ke berkas aplikasi atau log.
-4. Dari root repo, jalankan `supabase login`, lalu `supabase functions deploy ai-chat --project-ref PROJECT_REF` menggunakan Supabase CLI. Ganti PROJECT_REF dengan ID proyek uji. Biarkan verifikasi JWT aktif. Fungsi juga memeriksa pengguna melalui Auth sebelum mengakses riwayat.
-5. Isi hanya `url` (https://PROJECT_REF.supabase.co) dan `publishableKey` (awalan sb_publishable_) di `ai/config.js`. Biarkan nilai kosong jika layanan belum siap. Untuk uji lokal gunakan `python -m http.server 8000 --bind 127.0.0.1` dan set CHAT_ORIGIN ke `http://127.0.0.1:8000`. Hentikan server setelah uji. Untuk penggunaan daring pilih origin HTTPS khusus yang dikelola dan dipercaya.
-6. Masuk dengan akun pertama. Uji pertanyaan umum, lampiran contoh, tindak lanjut dan buka ulang percakapan. Keluar, masuk dengan akun kedua, lalu pastikan chat pertama tidak terlihat. Masuk kembali ke akun pertama dan uji hapus chat. Tinjau izin, retensi, anggaran API dan persetujuan pengiriman data ke penyedia sebelum dipakai pegawai.
+   ```sql
+   insert into portal_private.super_admin(account_id,verified_email)
+   select id, lower(email) from auth.users
+   where lower(email)=lower('<email-pengelola>') and email_confirmed_at is not null
+     and deleted_at is null and not is_anonymous;
+   ```
+
+2. Di Authentication → Emails, aktifkan Custom SMTP. Untuk Gmail, gunakan smtp.gmail.com, port 587 dengan STARTTLS, nama pengirim E-JAFUNG dan alamat pengirim yang sama dengan akun SMTP. Isi sandi aplikasi Google langsung di dashboard. Gunakan akun yang diizinkan instansi. Periksa batas pengiriman dan perlindungan dari penyalahgunaan.
+3. Aktifkan konfirmasi email. Salin isi `supabase/templates/login-code.html` ke **Confirm signup** dan **Magic Link**. Atur kode 6 digit, masa berlaku 600 detik dan waktu tunggu kirim ulang 60 detik. Matikan akun anonim. Konfigurasi lokal di config.toml tidak otomatis mengubah dashboard proyek terkelola.
+4. Pastikan email uji diterima, uji akun admin, terapkan migrasi enforce_portal_session, lalu pasang fungsi ai-chat dan frontend pada waktu yang sama. Aktifkan pendaftaran pengguna setelah pemeriksaan peran berlaku. Uji pengguna baru dan pengguna lama. Gunakan `tests/portal-roles.sql` dan `tests/permissions.sql` di lingkungan uji dengan transaksi rollback.
+5. Di **Edge Functions → Secrets**, atur `CHAT_ORIGIN` sesuai asal halaman tanpa path atau garis miring akhir (misalnya `https://gabriellachristiani.github.io`), `GEMINI_MODEL` sesuai ID model yang mendukung generateContent dan PDF (tanpa awalan models/), serta `GEMINI_API_KEY`. Kunci Gemini dan kunci rahasia Supabase harus tetap di server. Jangan menuliskannya ke berkas aplikasi atau log.
+6. Dari root repo, jalankan `supabase login`, lalu `supabase functions deploy ai-chat --project-ref PROJECT_REF` menggunakan Supabase CLI. Ganti PROJECT_REF dengan ID proyek uji. Biarkan verifikasi JWT aktif. Fungsi juga memeriksa pengguna melalui Auth sebelum mengakses riwayat.
+7. Isi hanya `url` (https://PROJECT_REF.supabase.co) dan `publishableKey` (awalan sb_publishable_) di `ai/config.js`. Biarkan nilai kosong jika layanan belum siap. Untuk uji lokal gunakan `python -m http.server 8000 --bind 127.0.0.1` dan set CHAT_ORIGIN ke `http://127.0.0.1:8000`. Hentikan server setelah uji. Untuk penggunaan daring pilih origin HTTPS khusus yang dikelola dan dipercaya.
+8. Masuk dengan akun pertama. Uji pertanyaan umum, lampiran contoh, tindak lanjut dan buka ulang percakapan. Keluar, masuk dengan akun kedua, lalu pastikan chat pertama tidak terlihat. Masuk kembali ke akun pertama dan uji hapus chat. Tinjau izin, retensi, anggaran API dan persetujuan pengiriman data ke penyedia sebelum dipakai pegawai.
 
 ### Batas dan privasi
 
@@ -58,7 +70,7 @@ Sebelum mengaktifkan Gemini, batasi pendaftaran ke akun undangan, buat akun uji,
 
 ### Pengujian
 
-- `node --test tests/chat.test.mjs` menggunakan Node 22+ dengan layanan tiruan.
+- `node --test tests/*.test.mjs` menggunakan Node 22+ dengan layanan tiruan.
 - `python -m pip install playwright`, `python -m playwright install chromium`, lalu `python tests/chat-browser.py` untuk uji desktop dan ponsel dengan respons jaringan tiruan. Jalankan dari root repo. Pengujian memakai konfigurasi tiruan untuk kedua kondisi koneksi.
 - Uji integrasi proyek nyata perlu dilakukan terpisah menggunakan data rekaan.
 

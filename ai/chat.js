@@ -1,9 +1,9 @@
 (() => {
   "use strict";
   const el = id => document.getElementById(id);
-  const dialog = document.querySelector("dialog");
+  const auth = window.portalAuth;
   const {url, publishableKey} = window.chatConfig;
-  const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) &&
+  const configured = !!auth && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) &&
     /^sb_publishable_[\w-]+$/.test(publishableKey);
   const offline = "TAMFUNG belum terhubung. Anda bisa menyiapkan pertanyaan di sini tanpa mengirimnya.";
   const errors = {
@@ -29,13 +29,11 @@
   }
 
   function sync() {
-    el("login").hidden = !configured || !!session;
-    el("logout").hidden = !session;
     el("remove").hidden = !active;
     el("send").disabled = busy || !configured || !el("question").value.trim() || position > 100;
     el("attach").disabled = busy || !configured;
     el("question").readOnly = busy;
-    for (const node of document.querySelectorAll("#threads button,#ideas button,#fresh,#remove,#detach,#logout,#submitLogin,#login")) {
+    for (const node of document.querySelectorAll("#threads button,#ideas button,#fresh,#remove,#detach")) {
       node.disabled = busy;
     }
   }
@@ -63,13 +61,12 @@
     }
     window.addEventListener("message", event => {
       if (event.source !== parent || event.origin !== location.origin || event.data !== "tamfung-closed") return;
-      dialog.close();
       sidebar(false);
     });
   }
   window.addEventListener("resize", () => { if (window.innerWidth > 760) sidebar(false); });
   document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || dialog.open) return;
+    if (event.key !== "Escape" || el("accountDialog")?.open) return;
     if (!el("overlay").hidden) {
       event.preventDefault();
       sidebar(false);
@@ -131,67 +128,49 @@
   function forget() {
     session = null;
     threads = [];
-    el("access").reset();
+    busy = false;
     reset();
   }
 
   async function api(path, options = {}) {
+    const current = session;
     const headers = {apikey:publishableKey, "Content-Type":"application/json"};
     if (session) headers.authorization = "Bearer " + session.access_token;
     const response = await fetch(url + path, {...options, headers,
       cache:"no-store", signal:AbortSignal.timeout(95000)});
+    if (session !== current) throw new Error("Sesi telah berubah.");
     if (!response.ok) {
-      if (response.status === 401 && session) forget();
+      if (response.status === 401 && session) auth.logout();
       throw new Error(errors[response.status] || "Permintaan gagal. Hubungi pengelola.");
     }
-    return response.status === 204 ? null : response.json();
+    const value = response.status === 204 ? null : await response.json();
+    if (session !== current) throw new Error("Sesi telah berubah.");
+    return value;
   }
   const post = (path, body) => api(path, {method:"POST", body:JSON.stringify(body)});
   async function run(action) {
     if (busy) return;
+    const current = session;
     busy = true;
     sync();
     try { await action(); }
     catch (err) {
+      if (session !== current) return;
       notice(err instanceof TypeError || err.name === "TimeoutError" ?
         "Koneksi terputus. Periksa riwayat sebelum mencoba lagi." : err.message, true);
-    } finally { busy = false; sync(); }
+    } finally { if (session === current) { busy = false; sync(); } }
   }
 
-  function showLogin() {
-    el("authError").textContent = "";
-    dialog.showModal();
-  }
-  el("login").onclick = showLogin;
-  el("closeLogin").onclick = () => dialog.close();
-  dialog.onclose = () => { el("password").value = ""; };
-  el("access").onsubmit = event => {
-    event.preventDefault();
-    if (!configured) return;
+  function onSession(value) {
+    if (!value) return forget();
+    session = value;
     run(async () => {
-      el("authError").textContent = "Memeriksa akun…";
-      try {
-        const result = await post("/auth/v1/token?grant_type=password", {
-          email:el("email").value.trim(), password:el("password").value
-        });
-        if (!result.access_token) throw new Error();
-        session = {access_token:result.access_token};
-      } catch {
-        el("authError").textContent = "Gagal masuk. Periksa akun dan koneksi Anda.";
-        return;
-      }
-      dialog.close();
       notice("Memuat riwayat…");
       threads = await post("/rest/v1/rpc/ai_history", {});
       renderThreads();
-      notice("Akun terhubung. Tekan Kirim untuk mengajukan pertanyaan.");
+      notice(el("question").value.trim() ? "Akun terhubung. Tekan Kirim untuk mengajukan pertanyaan." : "");
     });
-  };
-  el("logout").onclick = () => run(async () => {
-    try { await api("/auth/v1/logout?scope=local", {method:"POST"}); }
-    finally { forget(); }
-  });
-  window.addEventListener("pagehide", () => { if (session) forget(); });
+  }
 
   async function openThread(id) {
     sidebar(false);
@@ -277,11 +256,13 @@
   el("composer").onsubmit = event => {
     event.preventDefault();
     if (el("send").disabled) return;
-    if (!session) return showLogin();
+    if (!session) return auth.open();
     run(async () => {
       const question = el("question").value.trim();
       const thread = active || crypto.randomUUID();
+      const owner = session;
       const file = await attachment(el("file").files[0]);
+      if (owner !== session) return;
       notice("Menunggu jawaban Gemini…");
       const {answer} = await post("/functions/v1/ai-chat", {question, thread, position, file});
       active = thread;
@@ -299,4 +280,5 @@
     });
   };
   reset();
+  if (auth) auth.subscribe(onSession);
 })();

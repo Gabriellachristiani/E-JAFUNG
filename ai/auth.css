@@ -1,0 +1,29 @@
+#accountButton{display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border:0;border-radius:12px;background:#007451;color:white;font-size:14px;font-weight:700;cursor:pointer}
+#accountButton:hover,#accountDialog #submitAccount:hover{background:#00543c}
+#accountDialog{width:min(424px,94vw);max-height:90dvh;overflow:auto;border:1px solid #d7e4ee;border-radius:20px;color:#092957;background:#fff;padding:24px;box-shadow:0 20px 64px #09295730}
+#accountDialog::backdrop{background:#061d4266}
+#accountDialog [hidden],#accountButton[hidden]{display:none!important}
+#accountDialog .auth-top,#codeActions,#accountModes{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#accountDialog h2{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.02em}
+#accountDialog p,#accountDialog label{display:block;font-size:14px;line-height:1.5;margin:14px 0 0;overflow-wrap:anywhere}
+#accountDialog p{color:#49617b}
+#accountDialog label{font-weight:700}
+#accountDialog input{display:block;width:100%;font-size:16px;font-weight:400;min-height:46px;border-radius:10px;border:1px solid #b6cadd;margin:6px 0 0;padding:10px 12px;color:#092957}
+#accountDialog input:read-only{background:#f3f8fc}
+#accountDialog #accountCode{letter-spacing:.25em;font-weight:700;text-align:center;font-size:20px}
+#accountDialog button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;background:transparent;padding:8px 10px;border-radius:9px;color:#0b559f;font-size:14px;font-weight:700;margin:0}
+#accountDialog button:hover{background:#edf4fa}
+#accountDialog button:disabled{opacity:.55;cursor:default}
+#accountDialog #closeAccount{width:40px;font-size:24px;line-height:1}
+#accountModes{padding:4px;background:#eef4fa;border-radius:12px;margin-top:15px}
+#accountDialog #accountModes button{flex:1;color:#49617b}
+#accountDialog #accountModes [aria-pressed=true]{color:#005c45;background:white;box-shadow:0 1px 5px #09295720}
+#accountDialog #submitAccount,#accountDialog #signOut{width:100%;min-height:46px;background:#007451;color:white;margin-top:18px}
+#accountDialog #accountFeedback{color:#a83423}
+#accountDialog #accountFeedback:empty{display:none}
+#accountDialog #codeActions{margin-top:10px}
+@media(max-width:500px){
+  #accountDialog{padding:18px}
+  #accountDialog h2{font-size:19px}
+  #accountButton{padding:8px 10px;font-size:13px}
+}

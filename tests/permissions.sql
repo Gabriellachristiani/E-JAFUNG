@@ -4,9 +4,12 @@ do $$
 declare
   ids uuid[];
   key uuid := gen_random_uuid();
+  sid uuid := gen_random_uuid();
 begin
   ids := array[gen_random_uuid(),gen_random_uuid()];
-  insert into auth.users(id,email) select x,x::text||'@example.invalid' from unnest(ids) x;
+  insert into auth.users(id,email,email_confirmed_at,is_anonymous) select x,x::text||'@example.invalid',now(),false from unnest(ids) x;
+  insert into auth.sessions(id,user_id,created_at) values (sid,ids[1],now());
+  perform set_config('request.jwt.claims',format('{"session_id":"%s","amr":[{"method":"otp"}]}',sid),true);
   perform set_config('test.thread',key::text,true);
   perform set_config('request.jwt.claim.sub',ids[1]::text,true);
   insert into public.ai_turns(owner_id,thread_id,position,question,answer)
