@@ -6,7 +6,7 @@ verify_jwt = true
 [auth]
 enable_signup = true
 enable_anonymous_sign_ins = false
-additional_redirect_urls = ["http://localhost:3000/google-callback.html"]
+additional_redirect_urls = ["http://127.0.0.1:8000/google-callback.html"]
 
 [auth.email]
 enable_signup = false

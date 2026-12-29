@@ -2,53 +2,58 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-const create=runInNewContext(readFileSync(new URL("../ai/auth-api.js",import.meta.url),"utf8")+"\ncreatePortalApi;", {fetch,AbortSignal});
-const email="person@example.org";
-function setup(role="user",ticket=null,complete=false,invalid=false) {
+import {createHash,webcrypto} from "node:crypto";
+const create=runInNewContext(readFileSync(new URL("../ai/auth-api.js",import.meta.url),"utf8")+"\ncreatePortalApi;",{
+  fetch,crypto:webcrypto,AbortSignal,btoa,TextEncoder,URL,URLSearchParams
+});
+const email="test@example.org";
+function setup(role="user",google=true) {
   const calls=[];
-  const api=create({url:"https://test.supabase.co",publishableKey:"sb_publishable_test"},async (url,options)=>{
-    const path=new URL(url).pathname.split("/").at(-1);
-    calls.push({path,token:options.headers.authorization,data:JSON.parse(options.body)});
-    if(path==="verify" && invalid) return Response.json({}, {status:403});
-    return Response.json(({token:{access_token:"first"},portal_begin_admin:ticket,otp:{},verify:{access_token:"verified"},
-      portal_complete_admin:complete,portal_role:role,logout:{}})[path]);
+  const api=create({url:"https://test.supabase.co",publishableKey:"sb_publishable_dummy"},async(url,options)=>{
+    const path=url.split(".co/")[1];
+    calls.push({path,token:options.headers.authorization,body:options.body && JSON.parse(options.body)});
+    if (path==="auth/v1/settings") return Response.json({external:{google}});
+    if (path.startsWith("auth/v1/token?")) return Response.json({
+      user:{email,user_metadata:{role:"super_admin"}},access_token:"token",expires_in:3600
+    });
+    if (path==="rest/v1/rpc/portal_role") return Response.json(role);
+    if (path==="auth/v1/logout?scope=local") return new Response(null,{status:204});
+    throw new Error(path);
   });
   return {api,calls};
 }
-test("user requests an email code and signs in without password",async()=>{
+test("only an explicit false enables the pilot form",async()=>{
+  assert.equal(await setup().api.enabled(),true);
+  assert.equal(await setup("user",false).api.enabled(),false);
+  await assert.rejects(setup("user",null).api.enabled());
+});
+test("Google sign-in uses PKCE, the project path and the server role",async()=>{
   const {api,calls}=setup();
-  await api.send(email,false);
-  const result=await api.verify(email,"001234",null);
-  assert.equal(result.role,"user");
-  assert.deepEqual(calls[0].data,{email,create_user:true});
-  assert.deepEqual(calls[1].data,{email,token:"001234",type:"email"});
-  assert.equal(calls[2].token,"Bearer verified");
+  const flow=await api.prepare("https://sample.test/E-JAFUNG/index.html#modul");
+  const params=new URL(flow.authorize).searchParams;
+  assert.equal(params.get("provider"),"google");
+  assert.equal(params.get("redirect_to"),"https://sample.test/E-JAFUNG/google-callback.html");
+  assert.equal(params.get("code_challenge_method"),"s256");
+  const session=await flow.exchange("code");
+  assert.equal(calls[0].path,"auth/v1/token?grant_type=pkce");
+  assert.equal(calls[0].body.auth_code,"code");
+  const verifier=calls[0].body.code_verifier;
+  assert.equal(flow.authorize.includes(verifier),false);
+  assert.equal(params.get("code_challenge"),createHash("sha256").update(verifier).digest("base64url"));
+  assert.equal(calls[1].token,"Bearer token");
+  assert.equal(session.role,"user");
+  assert.equal(session.email,email);
+  const admin=await setup("super_admin").api.prepare("https://sample.test/ai.html");
+  assert.equal((await admin.exchange("code")).role,"super_admin");
 });
-test("a password cannot open an admin session on its own",async()=>{
-  const {api,calls}=setup("super_admin","challenge",true);
-  const pending=await api.begin(email,"sample");
-  assert.equal(pending.role,undefined);
-  await api.send(email,true);
-  assert.deepEqual(calls[2].data,{email,create_user:false});
-  const result=await api.verify(email,"12345678",pending);
-  assert.equal(result.role,"super_admin");
-  assert.equal(result.access_token,"verified");
-  assert.equal(calls[1].token,"Bearer first");
-  assert.deepEqual(calls[4],{path:"portal_complete_admin",token:"Bearer verified",data:{ticket:"challenge"}});
+test("missing roles and admin via password both revoke the new session",async()=>{
+  for (const role of [null,"super_admin"]) {
+    const {api,calls}=setup(role,false);
+    await assert.rejects(api.pilot(email,"example"),/akses/);
+    assert.equal(calls.at(-1).path,"auth/v1/logout?scope=local");
+  }
 });
-test("a non-admin password fails before OTP delivery",async()=>{
-  const {api,calls}=setup();
-  await assert.rejects(api.begin(email,"sample"),/ditolak/);
-  assert.deepEqual(calls.map(c=>c.path),["token","portal_begin_admin","logout"]);
-});
-test("expired or wrong code and mismatched roles cannot start a portal session",async()=>{
-  await assert.rejects(setup("user",null,false,true).api.verify(email,"000000",null),/Kode salah/);
-  await assert.rejects(setup("super_admin").api.verify(email,"000000",null),/ditolak/);
-  await assert.rejects(setup("super_admin").api.verify(email,"000000",{ticket:"expired"}),/berakhir/);
-  await assert.rejects(setup("user","challenge",true).api.verify(email,"000000",{ticket:"challenge"}),/ditolak/);
-});
-
-function portal() {
+function portal(google) {
   const elements = new Map();
   const add = id => elements.set(id,{id,value:"",hidden:false,disabled:false,focus(){},
     setAttribute(key,value){this[key]=value;},showModal(){this.open=true;},close(){this.open=false;this.onclose?.();}});
@@ -58,33 +63,28 @@ function portal() {
     for (const [,id] of html.matchAll(/id="([^"]+)"/g)) add(id);
   }}};
   const window={addEventListener(){}};
-  const {api,calls}=setup("super_admin","ticket",true);
+  const {api,calls}=setup("user",google);
   runInNewContext(readFileSync(new URL("../ai/auth.js",import.meta.url),"utf8"),{
-    parent:window,window,document,createPortalApi:()=>api,setTimeout,clearTimeout,setInterval,clearInterval
+    parent:window,window,document,DOMException,createPortalApi:()=>api,setTimeout,clearTimeout,setInterval,clearInterval
   });
   const submit=async()=>{el("portalLogin").onsubmit({preventDefault(){}});await new Promise(r=>setImmediate(r));};
   return {el,calls,submit,auth:window.portalAuth};
 }
-test("the header stays signed out until both steps pass and clears the password on close",async()=>{
-  const {el,calls,submit,auth}=portal();
-  const updates=[];
-  auth.subscribe(session=>updates.push(session?.role));
-  auth.open();
-  assert.equal(el("passwordField").hidden,true);
-  el("adminMode").onclick();
+test("Google hides the pilot form and password login only opens chat as User",async()=>{
+  const active=portal(true);
+  await active.auth.open();
+  assert.equal(active.el("googleLogin").hidden,false);
+  assert.equal(active.el("portalLogin").hidden,true);
+  const {el,calls,submit,auth}=portal(false);
+  await auth.open();
+  assert.equal(el("googleLogin").hidden,true);
+  assert.equal(el("portalLogin").hidden,false);
   el("accountEmail").value=email;
   el("accountPassword").value="example";
   await submit();
   assert.equal(el("accountPassword").value,"");
-  assert.equal(el("codeField").hidden,false);
-  assert.equal(el("resendCode").disabled,true);
-  assert.deepEqual(updates,[undefined]);
-  el("accountCode").value="001234";
-  await submit();
-  assert.deepEqual(updates,[undefined,"super_admin"]);
-  assert.equal(el("accountButton").textContent,"Super Admin");
-  assert.equal(calls.at(-1).token,"Bearer first");
+  assert.equal(el("accountButton").textContent,"User");
   auth.logout();
   assert.equal(el("accountButton").textContent,"Masuk");
-  assert.equal(calls.at(-1).token,"Bearer verified");
+  assert.equal(calls.at(-1).token,"Bearer token");
 });

@@ -31,19 +31,19 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 
 ## TAMFUNG (Tanya Masalah Jafung)
 
-`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Di bagian atas portal, pilih **Masuk** lalu **User** atau **Super Admin**. Klik **TAMFUNG** untuk membuka jendela chat kecil di kanan bawah. Anda bisa menggulir materi dan berpindah modul sambil tetap membuka chat. Klik **×** atau tekan **Esc** untuk menutupnya. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
+Klik **Masuk** di bagian atas portal lalu **Masuk dengan Google**. Jendela Google hanya dipakai untuk memilih akun. **TAMFUNG** terbuka di kanan bawah dan tetap bisa digunakan sambil membaca materi atau berpindah modul. Tutup dengan **×** atau **Esc**. Draf tetap ada selama halaman belum dimuat ulang.
 
 ### Akses portal
 
 - Materi dan simulasi tetap dapat diakses tamu. Login berada di header portal. Menekan Kirim sebagai tamu membuka dialog akun dan mempertahankan draf. Pengiriman perlu dikonfirmasi kembali setelah login.
-- **User** menggunakan alamat email sendiri dan kode sekali pakai. Pengguna baru dapat mendaftar saat meminta kode.
-- **Super Admin** khusus untuk satu akun Tata Usaha yang ID dan email terverifikasinya cocok dengan data di skema privat. Masukkan kata sandi akun E-JAFUNG, kemudian kode email dalam 10 menit. Kode diterbitkan oleh Supabase Auth. Sesi yang hanya memakai kata sandi atau hanya memakai kode tidak memperoleh peran Super Admin.
+- Akun Google terverifikasi memperoleh peran **User**. **Super Admin** khusus untuk satu akun Tata Usaha yang ID dan email terverifikasinya cocok dengan data di skema privat. Pengguna tidak memilih peran.
+- Selama Google belum diaktifkan, akun uji Tata Usaha yang sudah terdaftar bisa memakai kata sandi E-JAFUNG untuk chat sebagai User. Setelah identitas Google ditautkan, server menolak jalur kata sandi. Kegagalan pemeriksaan status Google tidak membuka formulir cadangan.
 - Peran diverifikasi oleh server. Kedua peran hanya melihat dan menghapus percakapan masing-masing. Akun portal tidak memberi akses ke dashboard Supabase.
 - Saat keluar, draf, lampiran dan percakapan yang terlihat di panel dibersihkan. Gunakan tombol akun di header untuk keluar sebelum meninggalkan perangkat bersama.
 
-### Konfigurasi pengiriman dan aktivasi
+### Aktivasi Google dan TAMFUNG
 
-1. Gunakan proyek Supabase khusus E-JAFUNG. Terapkan migrasi ai_chat, portal_roles, dan portal_otp sesuai urutan. Daftarkan satu akun pengelola terverifikasi lewat SQL Editor privat menggunakan perintah berikut. Ganti parameter dengan alamat resmi. Jangan simpan alamat atau sandi akun di repositori.
+1. Terapkan semua migrasi secara berurutan. Migrasi Google menonaktifkan fungsi verifikasi kode lama. Gunakan perintah berikut di SQL Editor privat hanya untuk pendaftaran awal satu pengelola terverifikasi. Jangan simpan alamat atau sandi akun di repositori.
 
    ```sql
    insert into portal_private.super_admin(account_id,verified_email)
@@ -52,9 +52,9 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
      and deleted_at is null and not is_anonymous;
    ```
 
-2. Di Authentication → Emails, aktifkan Custom SMTP. Untuk Gmail, gunakan smtp.gmail.com, port 587 dengan STARTTLS, nama pengirim E-JAFUNG dan alamat pengirim yang sama dengan akun SMTP. Isi sandi aplikasi Google langsung di dashboard. Gunakan akun yang diizinkan instansi. Periksa batas pengiriman dan perlindungan dari penyalahgunaan.
-3. Aktifkan konfirmasi email. Salin isi `supabase/templates/login-code.html` ke **Confirm signup** dan **Magic Link**. Atur kode 6 digit, masa berlaku 600 detik dan waktu tunggu kirim ulang 60 detik. Matikan akun anonim. Konfigurasi lokal di config.toml tidak otomatis mengubah dashboard proyek terkelola.
-4. Pastikan email uji diterima, uji akun admin, terapkan migrasi enforce_portal_session, lalu pasang fungsi ai-chat dan frontend pada waktu yang sama. Aktifkan pendaftaran pengguna setelah pemeriksaan peran berlaku. Uji pengguna baru dan pengguna lama. Gunakan `tests/portal-roles.sql` dan `tests/permissions.sql` di lingkungan uji dengan transaksi rollback.
+2. Di [Google Cloud](https://console.cloud.google.com/auth/clients), buat klien OAuth **Web application**. Gunakan origin `https://gabriellachristiani.github.io` dan Authorized redirect URI `https://aicwwnezykolnzqohzal.supabase.co/auth/v1/callback`. Minta hanya openid, email dan profile. Jika masih dalam tahap pengujian, daftarkan akun uji.
+3. Masukkan Client ID dan Client Secret langsung di [Supabase Google Provider](https://supabase.com/dashboard/project/aicwwnezykolnzqohzal/auth/providers). Di [URL Configuration](https://supabase.com/dashboard/project/aicwwnezykolnzqohzal/auth/url-configuration), tambahkan `https://gabriellachristiani.github.io/E-JAFUNG/google-callback.html` ke Redirect URLs. Gunakan URL tepat tanpa wildcard. Sesuaikan proyek dan domain untuk instalasi lain. `supabase/config.toml` hanya mengatur pengembangan lokal.
+4. Sebelum membuka akses umum, jalankan `tests/portal-roles.sql` dan `tests/permissions.sql` di proyek uji dan pasang fungsi ai-chat serta frontend. Aktifkan pendaftaran lewat Google, matikan pendaftaran melalui email dan akun anonim. Gunakan Google sebagai satu-satunya penyedia OAuth. Aktifkan Google setelah URL dan kredensial siap. Uji akun pengelola terlebih dahulu. Pastikan ID tetap sama agar riwayat lama tetap terhubung.
 5. Di **Edge Functions → Secrets**, atur `CHAT_ORIGIN` sesuai asal halaman tanpa path atau garis miring akhir (misalnya `https://gabriellachristiani.github.io`), `GEMINI_MODEL` sesuai ID model yang mendukung generateContent dan PDF (tanpa awalan models/), serta `GEMINI_API_KEY`. Kunci Gemini dan kunci rahasia Supabase harus tetap di server. Jangan menuliskannya ke berkas aplikasi atau log.
 6. Dari root repo, jalankan `supabase login`, lalu `supabase functions deploy ai-chat --project-ref PROJECT_REF` menggunakan Supabase CLI. Ganti PROJECT_REF dengan ID proyek uji. Biarkan verifikasi JWT aktif. Fungsi juga memeriksa pengguna melalui Auth sebelum mengakses riwayat.
 7. Isi hanya `url` (https://PROJECT_REF.supabase.co) dan `publishableKey` (awalan sb_publishable_) di `ai/config.js`. Biarkan nilai kosong jika layanan belum siap. Untuk uji lokal gunakan `python -m http.server 8000 --bind 127.0.0.1` dan set CHAT_ORIGIN ke `http://127.0.0.1:8000`. Hentikan server setelah uji. Untuk penggunaan daring pilih origin HTTPS khusus yang dikelola dan dipercaya.

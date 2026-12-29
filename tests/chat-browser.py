@@ -10,6 +10,7 @@ def smoke(browser, mobile, base):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     saved = []
+    logins = []
     def supabase(route):
         request = route.request
         path = request.url.split(".co/")[1].split("?")[0]
@@ -20,24 +21,20 @@ def smoke(browser, mobile, base):
             route.fulfill(status=status, headers=headers, json=body)
         if request.method=="OPTIONS":
             return respond({})
+        if path=="auth/v1/settings":
+            return respond({"external":{"google":True}})
+        if path=="auth/v1/authorize":
+            assert "code_challenge=" in request.url and "provider=google" in request.url
+            return route.fulfill(status=302,headers={"Location":base+"/google-callback.html?code=example"})
         if path=="auth/v1/token":
-            return respond({"access_token":"first-step"})
-        if path=="rest/v1/rpc/portal_begin_admin":
-            assert request.headers["authorization"]=="Bearer first-step"
-            return respond("ticket")
-        if path=="auth/v1/otp":
-            assert request.post_data_json["create_user"]==(request.post_data_json["email"]=="test@example.org")
-            return respond({})
-        if path=="auth/v1/verify":
-            if request.post_data_json["token"]!="007777":
-                return respond({},403)
-            admin=request.post_data_json["email"]=="admin@example.org"
-            return respond({"access_token":"test-admin" if admin else "test-user"})
+            assert request.post_data_json["auth_code"]=="example"
+            assert len(request.post_data_json["code_verifier"])==64
+            logins.append(True)
+            admin=len(logins)==2
+            return respond({"access_token":"test-admin" if admin else "test-user","expires_in":3600,
+                            "user":{"email":"admin@example.org" if admin else "test@example.org"}})
         if path=="auth/v1/logout":
             return route.fulfill(status=204,headers=headers)
-        if path=="rest/v1/rpc/portal_complete_admin":
-            assert request.post_data_json["ticket"]=="ticket"
-            return respond(True)
         if path=="rest/v1/rpc/portal_role":
             return respond("super_admin" if request.headers["authorization"]=="Bearer test-admin" else "user")
         assert request.headers["authorization"] in ["Bearer test-user","Bearer test-admin"]
@@ -114,7 +111,7 @@ def smoke(browser, mobile, base):
     page.route("**/ai/config.js",lambda route:route.fulfill(
         content_type="application/javascript",
         body='window.chatConfig={url:"https://test.supabase.co",publishableKey:"sb_publishable_dummy"}'))
-    page.route("https://test.supabase.co/**",supabase)
+    page.context.route("https://test.supabase.co/**",supabase)
     page.goto(base+"/ai.html")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.click("#ideas button:nth-child(2)")
@@ -122,13 +119,9 @@ def smoke(browser, mobile, base):
     assert "maksimal" in page.inner_text("#status")
     page.set_input_files("#file",dict(name="example.csv",mimeType="text/csv",buffer=b"nilai\n100"))
     page.click("#send")
-    page.fill("#accountEmail","test@example.org")
-    page.click("#submitAccount")
-    page.fill("#accountCode","000000")
-    page.click("#submitAccount")
-    page.wait_for_selector("#accountFeedback:not(:empty)")
-    page.fill("#accountCode","007777")
-    page.click("#submitAccount")
+    page.click("#googleLogin")
+    page.wait_for_selector("#accountDialog",state="hidden")
+    assert page.inner_text("#accountButton")=="User"
     page.wait_for_selector("#send:enabled")
     assert not saved
     page.click("#send")
@@ -160,14 +153,7 @@ def smoke(browser, mobile, base):
     chat.locator("#ideas button").first.click()
     assert not chat.locator("#accountButton").is_visible()
     chat.locator("#send").click()
-    page.click("#adminMode")
-    page.fill("#accountEmail","admin@example.org")
-    page.fill("#accountPassword","test")
-    page.click("#submitAccount")
-    page.wait_for_selector("#accountCode")
-    assert page.inner_text("#accountButton")=="Masuk"
-    page.fill("#accountCode","007777")
-    page.click("#submitAccount")
+    page.click("#googleLogin")
     page.wait_for_selector("#accountDialog",state="hidden")
     assert page.inner_text("#accountButton")=="Super Admin"
     chat.locator("#send:enabled").wait_for()

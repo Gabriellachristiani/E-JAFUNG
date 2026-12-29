@@ -85,7 +85,7 @@ test("failed requests never report success",async()=>{
   }
 });
 
-test("a password-only or incomplete session cannot reach Gemini or chat history",async()=>{
+test("a session without a portal role cannot reach Gemini or chat history",async()=>{
   const {send,log}=setup({role:null});
   assert.equal((await send()).status,403);
   assert.equal(log.length,2);
