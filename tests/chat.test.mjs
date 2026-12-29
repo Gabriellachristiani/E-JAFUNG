@@ -62,7 +62,7 @@ test("the server derives the owner and history, sends a PDF only to the model",a
   assert.deepEqual(reserve.body,{account:id});
   assert.equal(model.headers["x-goog-api-key"],config.apiKey);
   assert.ok(!JSON.stringify(model).includes(config.secret));
-  assert.ok(model.body.systemInstruction.parts[0].text.includes("TAMPUNG (Tanya Maslah Jafung)"));
+  assert.ok(model.body.systemInstruction.parts[0].text.includes("TAMFUNG (Tanya Masalah Jafung)"));
   assert.equal(model.body.contents[0].parts[0].text,"pertama");
   assert.equal(model.body.contents[4].parts[0].inlineData.data,file.data);
   assert.deepEqual(save.body,{owner_id:id,thread_id:thread,position:3,question:input.question,answer:"Jawaban",attachment:"pdf"});

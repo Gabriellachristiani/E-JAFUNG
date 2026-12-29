@@ -17,7 +17,7 @@ const tasks = {
  ukom:['Pelajari ruang lingkup tugas','Rangkum contoh pekerjaan tanpa data pribadi','Konfirmasi materi, format, dan jadwal ujian']
 };
 const faq = [
- ['Apakah saya perlu login?','Panduan dan latihan dapat dibuka tanpa akun. Masuk ke TAMPUNG (Tanya Maslah Jafung) untuk mengirim pertanyaan.'],
+ ['Apakah saya perlu login?','Panduan dan latihan dapat dibuka tanpa akun. Masuk ke TAMFUNG (Tanya Masalah Jafung) untuk mengirim pertanyaan.'],
  ['Apakah daftar saya tersimpan?','Centang hanya berlaku selama sesi ini. Cetak daftar jika ingin menyimpannya. Memuat ulang halaman akan menghapus pilihan Anda.'],
  ['Apakah hasil simulasi bisa dipakai untuk pengajuan?','Tidak. Hasil simulasi hanya membandingkan angka yang Anda masukkan dan tidak menentukan kelayakan.']
 ];

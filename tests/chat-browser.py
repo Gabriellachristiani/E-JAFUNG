@@ -55,28 +55,28 @@ def smoke(browser, mobile, base):
         body='window.chatConfig={url:"",publishableKey:""}'))
     original_url=page.url
     page.click("#chat")
-    chat=page.frame_locator("#tampung iframe")
+    chat=page.frame_locator("#tamfung iframe")
     chat.locator("#ideas").wait_for()
     assert len(page.context.pages)==1 and page.url==original_url
-    assert chat.locator("header b").inner_text()=="TAMPUNG"
-    assert chat.locator("header span").inner_text()=="Tanya Maslah Jafung"
+    assert chat.locator("header b").inner_text()=="TAMFUNG"
+    assert chat.locator("header span").inner_text()=="Tanya Masalah Jafung"
     assert chat.locator("#send").is_disabled()
     assert "belum terhubung" in chat.locator("#status").inner_text()
     chat.locator("#ideas button").first.click()
     draft=chat.locator("#question").input_value()
     page.click("#closeChat")
-    page.wait_for_selector("#tampung",state="hidden")
+    page.wait_for_selector("#tamfung",state="hidden")
     assert page.input_value("#learnJob")=="B"
     page.click("#chat")
     assert draft and chat.locator("#question").input_value()==draft
     chat.locator("#question").press("Escape")
-    page.wait_for_selector("#tampung",state="hidden")
+    page.wait_for_selector("#tamfung",state="hidden")
     assert page.input_value("#learnJob")=="B"
     page.click("#chat")
     if mobile:
         chat.locator("#menu").click()
     chat.locator('a[href$="#simulasi-pengajuan"]').click()
-    page.wait_for_selector("#tampung",state="hidden")
+    page.wait_for_selector("#tamfung",state="hidden")
     page.wait_for_selector("#simJob")
     assert page.url==base+"/index.html#simulasi-pengajuan" and len(page.context.pages)==1
     page.context.unroute("**/ai/config.js")
@@ -98,7 +98,7 @@ def smoke(browser, mobile, base):
     assert not saved
     page.click("#send")
     page.wait_for_selector("article:nth-child(2)")
-    assert page.locator("article:nth-child(2) strong").inner_text().startswith("TAMPUNG")
+    assert page.locator("article:nth-child(2) strong").inner_text().startswith("TAMFUNG")
     assert not page.locator("article img").count()
     page.fill("#question","batas")
     page.press("#question","Enter")

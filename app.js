@@ -36,19 +36,19 @@ const jobField=()=>field('Jabatan','jabatan',jobs.map(j=>[j.id,j.name]),state.jo
 const note='Centang hanya membantu Anda menyiapkan dokumen. Kelengkapan resmi diperiksa oleh pihak berwenang.';
 const links=[['beranda','Beranda'],['direktori','Direktori Jabatan'],['pembelajaran','Pusat Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['regulasi','Regulasi'],['simulasi','Simulasi Angka Kredit'],['belajar','Ruang Belajar']];
 $('#logo').innerHTML=icon('book');
-const tampung=$('#tampung'),chatFrame=$('#tampung iframe');
+const tamfung=$('#tamfung'),chatFrame=$('#tamfung iframe');
 $('#chat').insertAdjacentHTML('afterbegin',icon('chat'));
 $('#chat').onclick=()=>{
  // Muat satu kali agar draf dan percakapan tetap ada saat panel dibuka lagi.
- if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1';
- tampung.showModal();
+ if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=tamfung';
+ tamfung.showModal();
 };
-$('#closeChat').onclick=()=>tampung.close();
-tampung.onclick=e=>{if(e.target===tampung)tampung.close()};
-tampung.onclose=()=>chatFrame.contentWindow.postMessage('tampung-closed',location.origin==='null'?'*':location.origin);
+$('#closeChat').onclick=()=>tamfung.close();
+tamfung.onclick=e=>{if(e.target===tamfung)tamfung.close()};
+tamfung.onclose=()=>chatFrame.contentWindow.postMessage('tamfung-closed',location.origin==='null'?'*':location.origin);
 window.addEventListener('message',e=>{
- if(!tampung.open||e.source!==chatFrame.contentWindow||e.origin!==location.origin||e.data?.type!=='tampung-close')return;
- tampung.close();
+ if(!tamfung.open||e.source!==chatFrame.contentWindow||e.origin!==location.origin||e.data?.type!=='tamfung-close')return;
+ tamfung.close();
  const hash=e.data.hash;
  if(['#pembelajaran','#simulasi-pengajuan'].includes(hash)&&hash!==location.hash)location.hash=hash;
 });
@@ -346,5 +346,5 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowDown'&&e.target.id==='q'&&$('#suggest a')){e.preventDefault();$('#suggest a').focus()}
 });
 document.addEventListener('focusin',e=>{if(!e.target.closest('#global'))$('#suggest')?.replaceChildren()});
-window.addEventListener('hashchange',()=>{tampung.close();draw(true)});
+window.addEventListener('hashchange',()=>{tamfung.close();draw(true)});
 draw();

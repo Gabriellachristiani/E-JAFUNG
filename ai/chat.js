@@ -5,7 +5,7 @@
   const {url, publishableKey} = window.chatConfig;
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) &&
     /^sb_publishable_[\w-]+$/.test(publishableKey);
-  const offline = "TAMPUNG belum terhubung. Anda bisa menyiapkan pertanyaan di sini tanpa mengirimnya.";
+  const offline = "TAMFUNG belum terhubung. Anda bisa menyiapkan pertanyaan di sini tanpa mengirimnya.";
   const errors = {
     400:"Periksa pertanyaan dan lampiran.",
     401:"Sesi berakhir. Masuk kembali untuk melanjutkan.",
@@ -51,7 +51,7 @@
   el("overlay").onclick = () => sidebar(false);
   const embedded = window.parent !== window && new URLSearchParams(location.search).get("panel") === "1";
   function closePanel(hash = "") {
-    parent.postMessage({type:"tampung-close", hash}, location.origin === "null" ? "*" : location.origin);
+    parent.postMessage({type:"tamfung-close", hash}, location.origin === "null" ? "*" : location.origin);
   }
   if (embedded) {
     document.body.classList.add("embedded");
@@ -62,7 +62,7 @@
       };
     }
     window.addEventListener("message", event => {
-      if (event.source !== parent || event.origin !== location.origin || event.data !== "tampung-closed") return;
+      if (event.source !== parent || event.origin !== location.origin || event.data !== "tamfung-closed") return;
       dialog.close();
       sidebar(false);
     });
@@ -104,7 +104,7 @@
     const row = document.createElement("article");
     row.classList.toggle("mine", mine);
     const author = document.createElement("strong");
-    author.textContent = (mine ? "Anda" : "TAMPUNG") +
+    author.textContent = (mine ? "Anda" : "TAMFUNG") +
       (attachment ? " · " + attachment.toUpperCase() + " (isi tidak disimpan)" : "");
     row.append(author, document.createTextNode(text));
     el("messages").append(row);
