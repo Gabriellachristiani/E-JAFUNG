@@ -112,6 +112,15 @@ footer strong{color:var(--ink);font-size:16px}
 #chat{position:fixed;bottom:24px;right:24px;width:160px;min-height:56px;box-shadow:0 4px 12px #09295716;z-index:7}
 dialog{border:1px solid var(--line);width:min(450px,94%);border-radius:18px;padding:24px;max-height:90dvh;color:var(--ink);box-shadow:0 20px 70px #09295730}
 dialog::backdrop{background:#09295755}
+html:has(#tampung[open]){overflow:hidden}
+#tampung{width:min(1160px,94vw);height:min(900px,90dvh);max-width:100%;max-height:100dvh;padding:0;overflow:hidden;border:0}
+#tampung::backdrop{background:#051d45a3;backdrop-filter:blur(3px)}
+#tampung iframe{display:block;width:100%;height:100%;border:0}
+#closeChat{position:absolute;top:14px;right:12px;width:44px;min-height:44px;padding:0;font-size:26px;line-height:1;color:var(--ink)}
+@media(max-width:810px),(max-height:560px){
+ #tampung{width:100%;height:100dvh;border-radius:0}
+}
+@media(max-width:760px){#closeChat{top:7px;right:6px}}
 .chatHead{margin-bottom:16px}
 .chatHead h2{font-size:23px}
 .close{min-height:40px;width:40px;padding:6px}

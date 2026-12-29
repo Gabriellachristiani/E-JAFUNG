@@ -23,7 +23,9 @@ nav button{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;ov
 #logout{border-top:1px solid var(--line);border-radius:0}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;padding:14px 4%;min-height:72px;border-bottom:1px solid #edf2f6;gap:8px}
-header strong{margin-right:auto;letter-spacing:-.04em;font-size:19px}
+header strong{margin-right:auto;line-height:1.2;font-size:19px}
+header strong span{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.embedded header{padding-right:64px}
 b{color:var(--green)}
 #menu{display:none}
 #scroll{overflow:auto;flex:1;display:flex;flex-direction:column}
@@ -64,6 +66,7 @@ input,dialog button{padding:10px 12px;border:1px solid var(--line);border-radius
   #menu{display:block;font-size:19px}
   #overlay{position:fixed;inset:0;z-index:1;border-radius:0}
   header{padding:6px 3%;min-height:58px}
+  .embedded header{padding-right:56px}
   #ideas{gap:8px;margin-top:18px}
   #ideas button{padding:10px;display:block;font-size:13px}
   #ideas span{display:block}
@@ -71,4 +74,10 @@ input,dialog button{padding:10px 12px;border:1px solid var(--line);border-radius
   small{font-size:11px}
   textarea{height:55px}
   #composer{padding:10px}
+}
+@media(max-width:420px){
+  header{gap:4px;padding-left:4px}
+  header button{padding:10px 6px;font-size:13px}
+  header strong{font-size:16px}
+  header strong span{font-size:11px}
 }

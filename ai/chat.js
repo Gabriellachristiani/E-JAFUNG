@@ -5,7 +5,7 @@
   const {url, publishableKey} = window.chatConfig;
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) &&
     /^sb_publishable_[\w-]+$/.test(publishableKey);
-  const offline = "AI belum terhubung. Anda bisa menyiapkan pertanyaan di sini tanpa mengirimnya.";
+  const offline = "TAMPUNG belum terhubung. Anda bisa menyiapkan pertanyaan di sini tanpa mengirimnya.";
   const errors = {
     400:"Periksa pertanyaan dan lampiran.",
     401:"Sesi berakhir. Masuk kembali untuk melanjutkan.",
@@ -49,11 +49,34 @@
   }
   el("menu").onclick = () => sidebar(true);
   el("overlay").onclick = () => sidebar(false);
+  const embedded = window.parent !== window && new URLSearchParams(location.search).get("panel") === "1";
+  function closePanel(hash = "") {
+    parent.postMessage({type:"tampung-close", hash}, location.origin === "null" ? "*" : location.origin);
+  }
+  if (embedded) {
+    document.body.classList.add("embedded");
+    for (const link of document.querySelectorAll("#side a")) {
+      link.onclick = event => {
+        event.preventDefault();
+        closePanel(link.hash);
+      };
+    }
+    window.addEventListener("message", event => {
+      if (event.source !== parent || event.origin !== location.origin || event.data !== "tampung-closed") return;
+      dialog.close();
+      sidebar(false);
+    });
+  }
   window.addEventListener("resize", () => { if (window.innerWidth > 760) sidebar(false); });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !el("overlay").hidden) {
+    if (event.key !== "Escape" || dialog.open) return;
+    if (!el("overlay").hidden) {
+      event.preventDefault();
       sidebar(false);
       el("menu").focus();
+    } else if (embedded) {
+      event.preventDefault();
+      closePanel();
     }
   });
 
@@ -81,7 +104,7 @@
     const row = document.createElement("article");
     row.classList.toggle("mine", mine);
     const author = document.createElement("strong");
-    author.textContent = (mine ? "Anda" : "E-JAFUNG AI") +
+    author.textContent = (mine ? "Anda" : "TAMPUNG") +
       (attachment ? " · " + attachment.toUpperCase() + " (isi tidak disimpan)" : "");
     row.append(author, document.createTextNode(text));
     el("messages").append(row);

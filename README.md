@@ -4,7 +4,7 @@ Prototipe interaktif E-JAFUNG untuk pembelajaran dan simulasi proses jabatan fun
 
 ## Menjalankan di komputer
 
-Ekstrak seluruh ZIP ke satu folder. Klik dua kali `index.html` di folder itu, lalu buka dengan peramban modern yang mengaktifkan JavaScript. Simpan berkas pendukung dalam susunan aslinya. Materi dan simulasi dapat dipakai secara lokal tanpa akun. Untuk chat daring, ikuti bagian E-JAFUNG AI di bawah.
+Ekstrak seluruh ZIP ke satu folder. Klik dua kali `index.html` di folder itu, lalu buka dengan peramban modern yang mengaktifkan JavaScript. Simpan berkas pendukung dalam susunan aslinya. Materi dan simulasi dapat dipakai secara lokal tanpa akun. Untuk chat daring, ikuti bagian TAMPUNG di bawah.
 
 Versi HTML mandiri yang lama tidak menyertakan halaman chat baru.
 
@@ -26,12 +26,12 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 - Pusat Pembelajaran menyediakan modul materi dan kuis berdasarkan jabatan. Modul dan skenario saat ini bersifat ilustratif.
 - Simulasi Proses Pengajuan menyediakan latihan bertahap untuk pengangkatan, kenaikan jenjang, dan persiapan uji kompetensi. Skor latihan bukan hasil penilaian resmi.
 - Progres belajar hanya disimpan di memori halaman selama sesi. Riwayat AI terpisah dari progres belajar.
-- “Tanya AI” membuka tab baru. Pengiriman dinonaktifkan sampai layanan dikonfigurasi.
+- “TAMPUNG” membuka panel chat di halaman yang sama. Pengiriman dinonaktifkan sampai layanan dikonfigurasi.
 - Regulasi hanya dapat ditampilkan setelah sumber resmi dan status keberlakuannya diverifikasi. Materi contoh tidak dapat dipakai untuk keputusan kepegawaian.
 
-## E-JAFUNG AI
+## TAMPUNG (Tanya Maslah Jafung)
 
-`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Tombol **Tanya AI** membuka tab terpisah agar progres di tab semula tetap tersedia.
+`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Klik **TAMPUNG** untuk membuka chat di atas materi atau simulasi. Klik **×** atau tekan **Esc** untuk kembali. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
 
 ### Status proyek uji E-JAFUNG
 
