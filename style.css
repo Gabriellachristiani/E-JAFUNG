@@ -192,3 +192,23 @@ dialog::backdrop{background:#09295755}
 #learnFeedback,#simFeedback{display:grid;gap:10px}
 @media(max-width:800px){.learn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learn-toolbar{grid-template-columns:1fr}}
 @media(max-width:640px){.learn-grid{grid-template-columns:1fr}.learn-meta{flex-wrap:wrap}}
+.bar nav{gap:clamp(14px,1.6vw,25px);margin-left:auto;margin-right:12px}
+.bar .brand,.bar nav a{white-space:nowrap}
+@media(max-width:1220px){
+ .bar #hamburger{display:flex;min-height:42px;margin-left:auto}
+ .bar nav{display:none;position:absolute;top:100%;right:5%;width:min(90%,340px);max-height:75dvh;overflow:auto;margin:0;padding:14px;box-shadow:0 10px 32px #09295720;border:1px solid var(--line);border-radius:14px;background:white}
+ .bar nav.open,.bar nav.open a{display:block}
+ .bar nav a{padding:6px 12px;border-radius:8px}
+ .bar nav [aria-current]{background:var(--mint);box-shadow:none}
+ header:has(nav.open){z-index:10}
+}
+@media(max-width:520px){
+ .bar{gap:6px}
+ .bar .brand{font-size:16px;gap:6px}
+ .bar #hamburger{font-size:13px;padding:6px 9px;gap:4px}
+ .bar #logo{width:32px;height:32px}
+}
+@media(max-width:390px){
+ .bar #hamburger svg,.bar #logo{display:none}
+ .bar.wrap{width:calc(100% - 20px)}
+}

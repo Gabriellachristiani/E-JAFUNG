@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#092957">
 <meta name="description" content="Portal pembelajaran dan simulasi jabatan fungsional ASN bidang keuangan dan barang milik negara.">
 <title>Portal Jafung</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23dcf7ec'/%3E%3Cpath d='M8 10Q14 8 20 13Q26 8 32 10V28Q26 26 20 31Q14 26 8 28ZM20 13V31' fill='none' stroke='%230b559f' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=popup2">
+<link rel="stylesheet" href="style.css?v=google1">
+<link rel="stylesheet" href="ai/auth.css?v=google1">
 </head>
 <body>
 <a class="skip" href="#main">Lewati ke konten</a>
-<header><div class="wrap bar"><a class="brand" href="#beranda"><span id="logo"></span>Portal Jafung</a><button id="hamburger" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Menu utama"></nav></div></header>
+<header><div class="wrap bar"><a class="brand" href="#beranda"><span id="logo"></span>Portal Jafung</a><button id="hamburger" aria-expanded="false" aria-controls="menu">Menu</button><nav id="menu" aria-label="Menu utama"></nav><button type="button" id="accountButton" aria-haspopup="dialog" aria-controls="accountDialog">Masuk</button></div></header>
 <main id="main" tabindex="-1"><noscript>Aktifkan JavaScript agar Portal Jafung dapat digunakan.</noscript></main>
 <footer><div class="wrap"><strong>Prototipe Portal Jafung</strong><div>Biro Keuangan dan BMN · Kementerian Ketenagakerjaan RI</div></div></footer>
 <button type="button" class="btn primary" id="chat" aria-haspopup="dialog" aria-controls="tamfung" aria-expanded="false" title="Tanya Masalah Jafung">TAMFUNG</button>
@@ -20,7 +23,10 @@
   <iframe title="Percakapan TAMFUNG"></iframe>
 </dialog>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
-<script src="data.js?v=tamfung"></script>
+<script src="data.js?v=google1"></script>
 <script src="learning.js"></script>
-<script src="app.js?v=popup1"></script>
+<script src="ai/config.js"></script>
+<script src="ai/auth-api.js?v=google1"></script>
+<script src="ai/auth.js?v=google1"></script>
+<script src="app.js?v=google1"></script>
 </body></html>

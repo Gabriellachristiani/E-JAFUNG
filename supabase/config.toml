@@ -2,3 +2,18 @@ project_id = "e-jafung"
 
 [functions.ai-chat]
 verify_jwt = true
+
+[auth]
+enable_signup = true
+enable_anonymous_sign_ins = false
+additional_redirect_urls = ["http://127.0.0.1:8000/google-callback.html"]
+
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false

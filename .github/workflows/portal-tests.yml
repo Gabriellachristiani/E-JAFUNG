@@ -1,0 +1,56 @@
+name: Portal tests
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.mjs
+      - run: python -m pip install playwright && python -m playwright install chromium
+      - run: python tests/chat-browser.py
+      - name: Check public login availability without signing in
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const config=fs.readFileSync("ai/config.js","utf8");
+          const key=config.match(/sb_publishable_[\w-]+/)?.[0];
+          const url="https://aicwwnezykolnzqohzal.supabase.co";
+          if(key && config.includes(url)) {
+            const response=await fetch(url+"/auth/v1/settings",{
+              headers:{apikey:key,Origin:"https://gabriellachristiani.github.io"},
+              redirect:"error",signal:AbortSignal.timeout(15000)
+            });
+            if(!response.ok) throw new Error("Status "+response.status);
+            const {external}=await response.json();
+            if(typeof external?.google!=="boolean") throw new Error("Missing Google status");
+            console.log("Google enabled:",external.google,"Email enabled:",external.email);
+          }
+          JS
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: local-test
+      SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: local-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - name: Check session roles and chat isolation in the local database
+        run: |
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -X -v ON_ERROR_STOP=1 -f tests/portal-roles.sql -f tests/permissions.sql

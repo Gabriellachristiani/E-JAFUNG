@@ -7,11 +7,12 @@ const config = {url:"https://project.example", origin:"https://portal.example", 
 const id = "ff30d5a4-539c-4325-bf9d-a56efa51a570";
 const thread = "fb1d3577-f0ce-4da0-a7df-a1bb2cad6c62";
 const input = {thread, question:"Contoh pertanyaan", position:1};
-function setup({history=[], valid=true, quota=true, modelStatus=200, saveStatus=201, finish="STOP"}={}) {
+function setup({history=[], valid=true, role="user", quota=true, modelStatus=200, saveStatus=201, finish="STOP"}={}) {
   const log = [];
   const service = createHandler(config, async (path, init) => {
     log.push({path,headers:init.headers,body:init.body && JSON.parse(init.body)});
     if (path.endsWith("/user")) return Response.json({id,email_confirmed_at:"2026-12-28"},{status:valid?200:401});
+    if (path.endsWith("portal_role")) return Response.json(role);
     if (path.includes("ai_turns?")) return Response.json(history);
     if (path.endsWith("ai_reserve")) return Response.json(quota);
     if (path.includes(":generateContent")) return Response.json({
@@ -56,7 +57,8 @@ test("the server derives the owner and history, sends a PDF only to the model",a
   const result=await send({...input,position:3,owner_id:thread,history:["ignored"],file});
   assert.equal(result.status,200);
   assert.deepEqual(await result.json(),{answer:"Jawaban"});
-  const [,read,reserve,model,save]=log;
+  const [,access,read,reserve,model,save]=log;
+  assert.equal(access.headers.authorization,"Bearer demo");
   assert.ok(read.path.includes("owner_id=eq."+id));
   assert.equal(read.headers.authorization,"Bearer demo");
   assert.deepEqual(reserve.body,{account:id});
@@ -70,7 +72,7 @@ test("the server derives the owner and history, sends a PDF only to the model",a
 test("CSV data only appears in the current model input",async()=>{
   const {send,log}=setup();
   assert.equal((await send({...input,file:{type:"csv",data:"DATA-CSV"}})).status,200);
-  assert.deepEqual(log.filter(call=>JSON.stringify(call).includes("DATA-CSV")),[log[3]]);
+  assert.deepEqual(log.filter(call=>JSON.stringify(call).includes("DATA-CSV")),[log[4]]);
 });
 test("failed requests never report success",async()=>{
   for (const [opts,status,calls] of [
@@ -79,6 +81,12 @@ test("failed requests never report success",async()=>{
   ]) {
     const {send,log}=setup(opts);
     assert.equal((await send()).status,status);
-    assert.equal(log.length,calls);
+    assert.equal(log.length,calls+1);
   }
+});
+
+test("a session without a portal role cannot reach Gemini or chat history",async()=>{
+  const {send,log}=setup({role:null});
+  assert.equal((await send()).status,403);
+  assert.equal(log.length,2);
 });

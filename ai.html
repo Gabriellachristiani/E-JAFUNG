@@ -8,7 +8,10 @@
   <title>TAMFUNG (Tanya Masalah Jafung) · E-JAFUNG</title>
   <link rel="stylesheet" href="ai/chat.css?v=popup1">
   <script src="ai/config.js" defer></script>
-  <script src="ai/chat.js?v=tamfung" defer></script>
+  <link rel="stylesheet" href="ai/auth.css?v=google1">
+  <script src="ai/auth-api.js?v=google1" defer></script>
+  <script src="ai/auth.js?v=google1" defer></script>
+  <script src="ai/chat.js?v=google1" defer></script>
 </head>
 <body>
   <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -22,7 +25,6 @@
     <nav id="threads" aria-label="Riwayat chat"></nav>
     <a href="index.html#pembelajaran">Pusat Pembelajaran</a>
     <a href="index.html#simulasi-pengajuan">Simulasi Pengajuan</a>
-    <button id="logout" hidden>Keluar dari akun</button>
   </aside>
   <button id="overlay" hidden aria-label="Tutup riwayat"></button>
   <main>
@@ -30,7 +32,7 @@
       <button id="menu" aria-label="Riwayat dan menu" aria-controls="side" aria-expanded="false">☰</button>
       <strong><b>TAMFUNG</b><span>Tanya Masalah Jafung</span></strong>
       <button id="remove" hidden>Hapus chat</button>
-      <button id="login" hidden>Masuk</button>
+      <button type="button" id="accountButton" aria-haspopup="dialog" aria-controls="accountDialog">Masuk</button>
     </header>
     <div id="scroll">
       <section id="welcome">
@@ -61,16 +63,5 @@
       <small>Pertanyaan, lampiran, dan hingga 6 tanya-jawab terakhir dikirim ke Gemini. Teks percakapan disimpan di akun Anda.<br>Hindari data pribadi dan dokumen internal. Periksa kembali jawaban AI.</small>
     </div>
   </main>
-  <dialog aria-labelledby="authTitle">
-    <form id="access" method="dialog">
-      <h2 id="authTitle">Masuk ke TAMFUNG</h2>
-      <p>Gunakan akun yang disediakan pengelola.</p>
-      <label>Email<input id="email" type="email" autocomplete="username" required></label>
-      <label>Kata sandi<input id="password" type="password" autocomplete="current-password" required></label>
-      <p id="authError" role="alert"></p>
-      <button id="submitLogin">Masuk</button>
-      <button type="button" id="closeLogin">Batal</button>
-    </form>
-  </dialog>
 </body>
 </html>

@@ -40,7 +40,7 @@ const chatButton=$('#chat'),tamfung=$('#tamfung'),chatFrame=$('#tamfung iframe')
 chatButton.insertAdjacentHTML('afterbegin',icon('chat'));
 chatButton.onclick=()=>{
  // Muat satu kali agar draf dan percakapan tetap ada saat panel dibuka lagi.
- if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=popup1';
+ if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=google1';
  tamfung.show();
  chatButton.setAttribute('aria-expanded','true');
 };
@@ -302,6 +302,7 @@ document.addEventListener('click',e=>{
  const box=modal.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)modal.close();
  }
  if(!el)return;
+ if(el.id==='accountButton')return menu(false);
  if(el.id==='hamburger')return menu(!$('#menu').classList.contains('open'));
  if(el.matches('.skip')){e.preventDefault();main.focus();return}
  if(el.matches('a[href^="#"]')){
@@ -347,7 +348,7 @@ document.addEventListener('input',e=>{
  if(id==='val0'||id==='val1'){$('#answer').replaceChildren();$('#err'+id.at(-1)).textContent='';e.target.removeAttribute('aria-invalid')}
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){
+ if(e.key==='Escape'&&!$('#accountDialog')?.open){
   if(tamfung.open&&!modal.open&&!$('#menu').classList.contains('open')&&!$('#suggest')?.childElementCount)closeChatPanel();
   menu(false);$('#suggest')?.replaceChildren()
  }

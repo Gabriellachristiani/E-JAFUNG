@@ -10,6 +10,7 @@ def smoke(browser, mobile, base):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     saved = []
+    logins = []
     def supabase(route):
         request = route.request
         path = request.url.split(".co/")[1].split("?")[0]
@@ -20,9 +21,23 @@ def smoke(browser, mobile, base):
             route.fulfill(status=status, headers=headers, json=body)
         if request.method=="OPTIONS":
             return respond({})
+        if path=="auth/v1/settings":
+            return respond({"external":{"google":True}})
+        if path=="auth/v1/authorize":
+            assert "code_challenge=" in request.url and "provider=google" in request.url
+            return route.fulfill(status=302,headers={"Location":base+"/google-callback.html?code=example"})
         if path=="auth/v1/token":
-            return respond({"access_token":"test-user"})
-        assert request.headers["authorization"] == "Bearer test-user"
+            assert request.post_data_json["auth_code"]=="example"
+            assert len(request.post_data_json["code_verifier"])==64
+            logins.append(True)
+            admin=len(logins)==2
+            return respond({"access_token":"test-admin" if admin else "test-user","expires_in":3600,
+                            "user":{"email":"admin@example.org" if admin else "test@example.org"}})
+        if path=="auth/v1/logout":
+            return route.fulfill(status=204,headers=headers)
+        if path=="rest/v1/rpc/portal_role":
+            return respond("super_admin" if request.headers["authorization"]=="Bearer test-admin" else "user")
+        assert request.headers["authorization"] in ["Bearer test-user","Bearer test-admin"]
         if path=="rest/v1/rpc/ai_history":
             return respond([{"thread_id":saved[0]["thread"],"title":"Uji"}] if saved else [])
         if path=="functions/v1/ai-chat":
@@ -42,8 +57,7 @@ def smoke(browser, mobile, base):
                 saved.clear()
                 return route.fulfill(status=204,headers=headers)
             return respond(saved)
-        assert path=="auth/v1/logout"
-        route.fulfill(status=204,headers=headers)
+        raise AssertionError(path)
     def history():
         if mobile:
             page.click("#menu")
@@ -97,7 +111,7 @@ def smoke(browser, mobile, base):
     page.route("**/ai/config.js",lambda route:route.fulfill(
         content_type="application/javascript",
         body='window.chatConfig={url:"https://test.supabase.co",publishableKey:"sb_publishable_dummy"}'))
-    page.route("https://test.supabase.co/**",supabase)
+    page.context.route("https://test.supabase.co/**",supabase)
     page.goto(base+"/ai.html")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.click("#ideas button:nth-child(2)")
@@ -105,9 +119,9 @@ def smoke(browser, mobile, base):
     assert "maksimal" in page.inner_text("#status")
     page.set_input_files("#file",dict(name="example.csv",mimeType="text/csv",buffer=b"nilai\n100"))
     page.click("#send")
-    page.fill("#email","test@example.org")
-    page.fill("#password","test")
-    page.click("#submitLogin")
+    page.click("#googleLogin")
+    page.wait_for_selector("#accountDialog",state="hidden")
+    assert page.inner_text("#accountButton")=="User"
     page.wait_for_selector("#send:enabled")
     assert not saved
     page.click("#send")
@@ -131,9 +145,23 @@ def smoke(browser, mobile, base):
     page.click("#remove")
     page.wait_for_selector("#welcome")
     assert not saved
-    history()
-    page.click("#logout")
-    page.wait_for_selector("#login")
+    page.click("#accountButton")
+    page.click("#signOut")
+    page.goto(base+"/index.html#pembelajaran")
+    page.click("#chat")
+    chat=page.frame_locator("#tamfung iframe")
+    chat.locator("#ideas button").first.click()
+    assert not chat.locator("#accountButton").is_visible()
+    chat.locator("#send").click()
+    page.click("#googleLogin")
+    page.wait_for_selector("#accountDialog",state="hidden")
+    assert page.inner_text("#accountButton")=="Super Admin"
+    chat.locator("#send:enabled").wait_for()
+    assert chat.locator("#question").input_value()
+    assert not saved
+    page.click("#accountButton")
+    page.click("#signOut")
+    assert not chat.locator("#question").input_value()
     assert not errors,errors
     page.close()
 

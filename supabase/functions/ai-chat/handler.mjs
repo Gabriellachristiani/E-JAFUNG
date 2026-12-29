@@ -86,6 +86,11 @@ export function createHandler(config, request = fetch) {
       const input = await readInput(req).catch(() => null);
       if (!input) return reply(400);
 
+      const access = await call("/rest/v1/rpc/portal_role", {
+        method:"POST",headers:{...userHeaders,"Content-Type":"application/json"},body:"{}"
+      });
+      if (!access.ok) return reply(access.status >= 500 ? 503 : 403);
+      if (!["user","super_admin"].includes(await access.json())) return reply(403);
       const {thread, position, question, attachment, parts} = input;
       const history = await call("/rest/v1/ai_turns?select=question,answer,position&thread_id=eq." +
         thread + "&owner_id=eq." + user.id + "&order=position.desc&limit=6", {headers:userHeaders});
