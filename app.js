@@ -36,19 +36,24 @@ const jobField=()=>field('Jabatan','jabatan',jobs.map(j=>[j.id,j.name]),state.jo
 const note='Centang hanya membantu Anda menyiapkan dokumen. Kelengkapan resmi diperiksa oleh pihak berwenang.';
 const links=[['beranda','Beranda'],['direktori','Direktori Jabatan'],['pembelajaran','Pusat Pembelajaran'],['simulasi-pengajuan','Simulasi Pengajuan'],['progres','Progres Belajar'],['regulasi','Regulasi'],['simulasi','Simulasi Angka Kredit'],['belajar','Ruang Belajar']];
 $('#logo').innerHTML=icon('book');
-const tamfung=$('#tamfung'),chatFrame=$('#tamfung iframe');
-$('#chat').insertAdjacentHTML('afterbegin',icon('chat'));
-$('#chat').onclick=()=>{
+const chatButton=$('#chat'),tamfung=$('#tamfung'),chatFrame=$('#tamfung iframe');
+chatButton.insertAdjacentHTML('afterbegin',icon('chat'));
+chatButton.onclick=()=>{
  // Muat satu kali agar draf dan percakapan tetap ada saat panel dibuka lagi.
- if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=tamfung';
- tamfung.showModal();
+ if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=popup1';
+ tamfung.show();
+ chatButton.setAttribute('aria-expanded','true');
 };
-$('#closeChat').onclick=()=>tamfung.close();
-tamfung.onclick=e=>{if(e.target===tamfung)tamfung.close()};
-tamfung.onclose=()=>chatFrame.contentWindow.postMessage('tamfung-closed',location.origin==='null'?'*':location.origin);
+function closeChatPanel(){
+ tamfung.close();
+ chatButton.setAttribute('aria-expanded','false');
+ chatButton.focus({preventScroll:true});
+ chatFrame.contentWindow.postMessage('tamfung-closed',location.origin==='null'?'*':location.origin);
+}
+$('#closeChat').onclick=closeChatPanel;
 window.addEventListener('message',e=>{
  if(!tamfung.open||e.source!==chatFrame.contentWindow||e.origin!==location.origin||e.data?.type!=='tamfung-close')return;
- tamfung.close();
+ closeChatPanel();
  const hash=e.data.hash;
  if(['#pembelajaran','#simulasi-pengajuan'].includes(hash)&&hash!==location.hash)location.hash=hash;
 });
@@ -342,9 +347,12 @@ document.addEventListener('input',e=>{
  if(id==='val0'||id==='val1'){$('#answer').replaceChildren();$('#err'+id.at(-1)).textContent='';e.target.removeAttribute('aria-invalid')}
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){menu(false);$('#suggest')?.replaceChildren()}
+ if(e.key==='Escape'){
+  if(tamfung.open&&!modal.open&&!$('#menu').classList.contains('open')&&!$('#suggest')?.childElementCount)closeChatPanel();
+  menu(false);$('#suggest')?.replaceChildren()
+ }
  if(e.key==='ArrowDown'&&e.target.id==='q'&&$('#suggest a')){e.preventDefault();$('#suggest a').focus()}
 });
 document.addEventListener('focusin',e=>{if(!e.target.closest('#global'))$('#suggest')?.replaceChildren()});
-window.addEventListener('hashchange',()=>{tamfung.close();draw(true)});
+window.addEventListener('hashchange',()=>draw(true));
 draw();

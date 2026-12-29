@@ -58,13 +58,28 @@ def smoke(browser, mobile, base):
     chat=page.frame_locator("#tamfung iframe")
     chat.locator("#ideas").wait_for()
     assert len(page.context.pages)==1 and page.url==original_url
+    panel=page.locator("#tamfung")
+    box=panel.bounding_box()
+    assert box["width"]<=396 and box["height"]<page.viewport_size["height"]*0.8
+    assert box["x"]+box["width"]>=page.viewport_size["width"]-24
+    assert box["y"]+box["height"]>=page.viewport_size["height"]-24
+    assert not panel.evaluate("el=>el.matches(':modal')")
+    assert page.get_attribute("#chat","aria-expanded")=="true"
+    assert not page.is_visible("#chat")
     assert chat.locator("header b").inner_text()=="TAMFUNG"
     assert chat.locator("header span").inner_text()=="Tanya Masalah Jafung"
     assert chat.locator("#send").is_disabled()
     assert "belum terhubung" in chat.locator("#status").inner_text()
     chat.locator("#ideas button").first.click()
     draft=chat.locator("#question").input_value()
+    if not mobile:
+        page.get_by_role("link",name="Simulasi Pengajuan",exact=True).click()
+        page.wait_for_selector("#simJob")
+        assert panel.is_visible() and chat.locator("#question").input_value()==draft
+        page.get_by_role("link",name="Pusat Pembelajaran",exact=True).click()
+        page.wait_for_selector("#learnJob")
     page.click("#closeChat")
+    assert page.get_attribute("#chat","aria-expanded")=="false"
     page.wait_for_selector("#tamfung",state="hidden")
     assert page.input_value("#learnJob")=="B"
     page.click("#chat")
@@ -73,8 +88,7 @@ def smoke(browser, mobile, base):
     page.wait_for_selector("#tamfung",state="hidden")
     assert page.input_value("#learnJob")=="B"
     page.click("#chat")
-    if mobile:
-        chat.locator("#menu").click()
+    chat.locator("#menu").click()
     chat.locator('a[href$="#simulasi-pengajuan"]').click()
     page.wait_for_selector("#tamfung",state="hidden")
     page.wait_for_selector("#simJob")

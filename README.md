@@ -31,7 +31,7 @@ Jika halaman menampilkan 404, periksa lokasi dan huruf kecil pada nama `index.ht
 
 ## TAMFUNG (Tanya Masalah Jafung)
 
-`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Klik **TAMFUNG** untuk membuka chat di atas materi atau simulasi. Klik **×** atau tekan **Esc** untuk kembali. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
+`ai.html` menyediakan chat umum, contoh pertanyaan, login email, riwayat per akun dan hapus percakapan. Portal utama tetap berjalan tanpa backend. Klik **TAMFUNG** untuk membuka jendela chat kecil di kanan bawah. Anda bisa menggulir materi dan berpindah modul sambil tetap membuka chat. Klik **×** atau tekan **Esc** untuk menutupnya. Draf dan sesi chat tetap ada selama halaman portal belum dimuat ulang. Di perangkat bersama, gunakan **Keluar dari akun** sebelum meninggalkan portal.
 
 ### Status proyek uji E-JAFUNG
 
