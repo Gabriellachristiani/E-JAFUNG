@@ -18,6 +18,25 @@ jobs:
       - run: node --test tests/*.test.mjs
       - run: python -m pip install playwright && python -m playwright install chromium
       - run: python tests/chat-browser.py
+      - name: Check public login availability without signing in
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          const config=fs.readFileSync("ai/config.js","utf8");
+          const key=config.match(/sb_publishable_[\w-]+/)?.[0];
+          const url="https://aicwwnezykolnzqohzal.supabase.co";
+          if(key && config.includes(url)) {
+            const response=await fetch(url+"/auth/v1/settings",{
+              headers:{apikey:key,Origin:"https://gabriellachristiani.github.io"},
+              redirect:"error",signal:AbortSignal.timeout(15000)
+            });
+            if(!response.ok) throw new Error("Status "+response.status);
+            const {external}=await response.json();
+            if(typeof external?.google!=="boolean") throw new Error("Missing Google status");
+            console.log("Google enabled:",external.google,"Email enabled:",external.email);
+          }
+          JS
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 10
