@@ -4,6 +4,45 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
+FORMULA = '=SUMIFS(C2:C5; A2:A5; "Unit A"; B2:B5; "P01")'
+EXAMPLE = f"""### Rekap anggaran
+
+Gunakan **SUMIFS** untuk `Unit A`.
+
+| Unit | Program | Anggaran |
+| :--- | :--- | ---: |
+| Unit A | P01 | 5.000.000 |
+| Unit A | P01 | 1.000.000 |
+
+---
+
+1. Tentukan rentang
+   * Pilih kolom C
+2. Salin rumus
+
+```excel
+{FORMULA}
+```
+
+Total **6.000.000**. Angka 88, Rp100 dan 2 * 3 tetap ada.
+
+<img src=x onerror=alert(1)> contoh
+[contoh](javascript:alert(1))
+"""
+
+def check_answer(container):
+    reply=container.locator("article:nth-child(2) .answer")
+    assert reply.locator("h2").inner_text()=="Rekap anggaran"
+    assert reply.locator("p strong").first.inner_text()=="SUMIFS"
+    assert reply.locator("tbody tr").count()==2
+    assert reply.locator("ol li ul li").inner_text()=="Pilih kolom C"
+    assert reply.locator("pre code").text_content()==FORMULA
+    assert not reply.locator("img,a,script,iframe").count()
+    displayed=reply.inner_text()
+    assert "88, Rp100 dan 2 * 3" in displayed
+    assert all(marker not in displayed for marker in ["###","**","`","---","|"])
+    assert container.locator("#scroll").evaluate("el=>el.scrollWidth <= el.clientWidth + 1")
+
 def smoke(browser, mobile, base):
     page = browser.new_page(viewport=dict(width=375 if mobile else 1400, height=812))
     page.set_default_timeout(10000)
@@ -43,13 +82,13 @@ def smoke(browser, mobile, base):
         if path=="functions/v1/ai-chat":
             payload=request.post_data_json
             assert payload["position"] == len(saved)+1
-            if not saved:
+            if not saved and len(logins)==1:
                 assert payload["file"]["data"]=="nilai\n100"
-            else:
+            elif saved:
                 assert payload["thread"]==saved[0]["thread"] and not payload["file"]
             if payload["question"]=="batas":
                 return respond({}, 429)
-            answer="<img src=x onerror=alert(1)> contoh"
+            answer=EXAMPLE
             saved.append(dict(**payload,answer=answer,attachment=(payload["file"] or {}).get("type")))
             return respond({"answer":answer})
         if path=="rest/v1/ai_turns":
@@ -126,13 +165,16 @@ def smoke(browser, mobile, base):
     assert not saved
     page.click("#send")
     page.wait_for_selector("article:nth-child(2)")
-    assert page.locator("article:nth-child(2) strong").inner_text().startswith("TAMFUNG")
-    assert not page.locator("article img").count()
+    assert page.locator("article:nth-child(2) > strong").inner_text().startswith("TAMFUNG")
+    check_answer(page)
+    page.context.grant_permissions(["clipboard-read","clipboard-write"],origin=base)
+    page.click("article:nth-child(2) .snippet button")
+    assert page.evaluate("navigator.clipboard.readText()")==FORMULA
     page.fill("#question","batas")
     page.press("#question","Enter")
     page.wait_for_selector("#status.error")
     assert page.input_value("#question")=="batas"
-    page.fill("#question","lanjut")
+    page.fill("#question","**lanjut**")
     page.press("#question","Enter")
     page.wait_for_selector("article:nth-child(4)")
     history()
@@ -141,6 +183,8 @@ def smoke(browser, mobile, base):
     history()
     page.click("#threads button")
     page.wait_for_selector("article:nth-child(4)")
+    check_answer(page)
+    assert "**lanjut**" in page.locator("article:nth-child(3)").inner_text()
     page.on("dialog",lambda d:d.accept())
     page.click("#remove")
     page.wait_for_selector("#welcome")
@@ -159,6 +203,10 @@ def smoke(browser, mobile, base):
     chat.locator("#send:enabled").wait_for()
     assert chat.locator("#question").input_value()
     assert not saved
+    chat.locator("#send").click()
+    chat.locator("article:nth-child(2)").wait_for()
+    check_answer(chat)
+    assert chat.locator("article:nth-child(2)").evaluate("el=>Math.abs(el.getBoundingClientRect().top-document.getElementById('scroll').getBoundingClientRect().top)<30")
     page.click("#accountButton")
     page.click("#signOut")
     assert not chat.locator("#question").input_value()
