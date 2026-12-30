@@ -40,7 +40,7 @@ const chatButton=$('#chat'),tamfung=$('#tamfung'),chatFrame=$('#tamfung iframe')
 chatButton.insertAdjacentHTML('afterbegin',icon('chat'));
 chatButton.onclick=()=>{
  // Muat satu kali agar draf dan percakapan tetap ada saat panel dibuka lagi.
- if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=google1';
+ if(!chatFrame.hasAttribute('src'))chatFrame.src='ai.html?panel=1&v=answers1';
  tamfung.show();
  chatButton.setAttribute('aria-expanded','true');
 };

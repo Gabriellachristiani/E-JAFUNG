@@ -40,7 +40,7 @@ p{margin:0;color:var(--muted)}
 #ideas span{font-size:22px;color:#125cb1;width:26px;text-align:center}
 #ideas button:nth-child(3n) span,#ideas button:nth-child(2) span{color:var(--green)}
 article{margin:25px 0;overflow-wrap:anywhere;white-space:pre-wrap}
-article strong{display:block;font-size:13px;color:var(--green);margin-bottom:6px}
+article > strong{display:block;font-size:13px;color:var(--green);margin-bottom:6px}
 article.mine{background:#ebf4fc;border-radius:20px 20px 4px 20px;padding:14px 18px;width:fit-content;max-width:88%;margin-left:auto}
 .mine strong{color:#115ca7}
 .compose{padding:8px 0 14px}
@@ -119,3 +119,31 @@ input,dialog button{padding:10px 12px;border:1px solid var(--line);border-radius
   .embedded header button{padding:9px 5px}
   .embedded #ideas button{padding:6px}
 }
+
+/* Jawaban TAMFUNG di panel dan halaman mandiri. */
+.answer{white-space:normal;line-height:1.62}
+.answer.plain{white-space:pre-wrap}
+.answer p{color:inherit}
+.answer h2{font-size:1.08em;line-height:1.4;letter-spacing:-.015em;margin:1.25em 0 .45em}
+.answer :is(p,ol,ul,blockquote,.snippet,.answer-table){margin:.75em 0}
+.answer :first-child{margin-top:0}
+.answer :last-child{margin-bottom:0}
+.answer :is(ol,ul){padding-left:1.45em}
+.answer li+li{margin-top:.42em}
+.answer li :is(ul,ol){margin-top:.3em}
+.answer li::marker{color:var(--green);font-weight:700}
+.answer blockquote{padding-left:12px;border-left:3px solid #81c6b2;color:var(--muted)}
+.answer code{font: .92em/1.55 ui-monospace,Consolas,monospace;color:#064d41;white-space:pre-wrap}
+.answer :not(pre)>code{background:#eaf6f2;padding:.1em .28em;border-radius:4px}
+.snippet,.answer-table{max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.snippet{background:var(--soft)}
+.snippet>div{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+.snippet button{color:var(--green);min-height:36px;padding:0 10px}
+.snippet pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.answer-table table{border-collapse:collapse;width:100%;font-size:.92em;line-height:1.45}
+.answer-table :is(th,td){padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:normal}
+.answer-table th{background:#e6f5ef;color:#00543c}
+.answer-table td{border-top:1px solid var(--line)}
+.answer-table tbody tr:nth-child(even){background:var(--soft)}
+.answer-table .align-right{text-align:right;font-variant-numeric:tabular-nums}
+.answer-table .align-center{text-align:center}

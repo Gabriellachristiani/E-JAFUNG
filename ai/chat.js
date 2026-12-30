@@ -103,9 +103,16 @@
     const author = document.createElement("strong");
     author.textContent = (mine ? "Anda" : "TAMFUNG") +
       (attachment ? " · " + attachment.toUpperCase() + " (isi tidak disimpan)" : "");
-    row.append(author, document.createTextNode(text));
+    row.append(author, mine ? document.createTextNode(text) : renderAnswer(text));
     el("messages").append(row);
-    el("scroll").scrollTop = el("scroll").scrollHeight;
+  }
+
+  function showLatest() {
+    const scroll = el("scroll");
+    const last = el("messages").lastElementChild;
+    if (!last) return;
+    // Keep the first line of a long reply visible without scrolling the parent portal.
+    scroll.scrollTop += last.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;
   }
 
   function detach() {
@@ -188,6 +195,7 @@
       message(true, row.question, row.attachment);
       message(false, row.answer);
     }
+    showLatest();
     position = rows.at(-1).position + 1;
     renderThreads();
     notice(position > 100 ? "Percakapan penuh. Mulai chat baru." : "");
@@ -277,6 +285,7 @@
       detach();
       notice(position > 100 ? "Percakapan penuh. Mulai chat baru." : "");
       el("question").focus();
+      showLatest();
     });
   };
   reset();
